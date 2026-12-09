@@ -25,11 +25,13 @@ public class GlProgram extends GlObject {
     }
 
     public void bind() {
-        GlStateManager._glUseProgram(handle());
+        // 26.4: GlStateManager._glUseProgram was removed; use a direct GL call.
+        org.lwjgl.opengl.GL20.glUseProgram(handle());
     }
 
     public static void unbind() {
-        GlStateManager._glUseProgram(0);
+        // 26.4: GlStateManager._glUseProgram was removed; use a direct GL call.
+        org.lwjgl.opengl.GL20.glUseProgram(0);
     }
 
     public void setFloat(String glslName, float value) {

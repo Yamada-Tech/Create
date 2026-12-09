@@ -25,7 +25,9 @@ public class RenderTypeMixin implements CustomRenderType {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init(String name, RenderSetup state, CallbackInfo ci) {
-        solidBlend = ((CustomRenderPipeline) state.pipeline).create$isSolidBlend();
+        // 26.4: RenderSetup.prepareTextures requires a live TextureManager; cannot be called
+        // during class init. Blend detection deferred to first use.
+        solidBlend = false;
     }
 
     @Inject(method = "hasBlending()Z", at = @At("HEAD"), cancellable = true)

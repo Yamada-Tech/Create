@@ -150,9 +150,11 @@ public class ScrollInput extends AbstractSimiWidget {
 
         if (priorState != state) {
             if (!soundPlayed) {
+                // 26.4: SimpleSoundInstance.forUI now takes a Holder<SoundEvent>.
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                    AllSoundEvents.SCROLL_VALUE.getMainEvent(),
-                    1.5f + 0.1f * (state - min) / (max - min)
+                    AllSoundEvents.SCROLL_VALUE.getMainEventHolder(),
+                    1.5f + 0.1f * (state - min) / (max - min),
+                    1f
                 ));
             }
             soundPlayed = true;

@@ -244,7 +244,9 @@ public class DisplayLinkScreen extends AbstractSimiScreen {
         configWidgets.forEach(s -> s.loadValues(
             blockEntity.getSourceConfig(),
             this::addRenderableWidget,
-            this::addRenderableOnly
+            // 26.4: Screen.addRenderableOnly was removed; render-only widgets are now
+            // registered through addRenderableWidget as well.
+            this::addRenderableWidget
         ));
     }
 

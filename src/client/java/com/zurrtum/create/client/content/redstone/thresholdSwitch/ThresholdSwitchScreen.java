@@ -337,12 +337,14 @@ public class ThresholdSwitchScreen extends AbstractSimiScreen {
         ThresholdType typeOfCurrentTarget = blockEntity.getTypeOfCurrentTarget();
         boolean forItems = typeOfCurrentTarget == ThresholdType.ITEM;
         final int valueStep = getValueStep();
-        inStacks.active = inStacks.visible = forItems;
+        // 26.4: simiSetVisible now returns void; set active from the intended visibility state.
+        inStacks.simiSetVisible(forItems);
+        inStacks.active = forItems;
         onAbove.setWidth(forItems ? 48 : 103);
         offBelow.setWidth(forItems ? 48 : 103);
 
-        onAbove.visible = typeOfCurrentTarget != ThresholdType.UNSUPPORTED;
-        offBelow.visible = typeOfCurrentTarget != ThresholdType.UNSUPPORTED;
+        onAbove.simiSetVisible(typeOfCurrentTarget != ThresholdType.UNSUPPORTED);
+        offBelow.simiSetVisible(typeOfCurrentTarget != ThresholdType.UNSUPPORTED);
 
         int min = blockEntity.currentMinLevel + valueStep;
         int max = blockEntity.currentMaxLevel;

@@ -110,8 +110,9 @@ public class GoggleConfigScreen extends AbstractSimiScreen {
             posY,
             DefaultTooltipPositioner.INSTANCE,
             null,
-            false
+            0
         );
+        // 26.4: the final tooltip() argument changed from boolean to int (padding/stratum id).
         ItemStack item = AllItems.GOGGLES.getDefaultInstance();
         graphics.item(item, posX + 10, posY - 16);
     }

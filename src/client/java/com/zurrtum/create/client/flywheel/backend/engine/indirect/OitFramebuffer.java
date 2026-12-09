@@ -59,17 +59,18 @@ public class OitFramebuffer {
 
         Samplers.COEFFICIENTS.makeActive();
         // Bind zero to render system to make sure we clear their internal state
-        GlStateManager._bindTexture(0);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
         GL32.glBindTexture(GL32.GL_TEXTURE_2D_ARRAY, coefficients);
 
         Samplers.DEPTH_RANGE.makeActive();
-        GlStateManager._bindTexture(depthBounds);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, depthBounds);
 
         Samplers.NOISE.makeActive();
-        GlStateManager._bindTexture(((GlTexture) NoiseTextures.BLUE_NOISE.getTexture()).glId());
-        GL33C.glBindSampler(Samplers.NOISE.number, ((GlSampler) NoiseTextures.BLUE_NOISE.getSampler()).getId());
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, ((GlTexture) NoiseTextures.BLUE_NOISE.texture()).glId());
+        GL33C.glBindSampler(Samplers.NOISE.number, ((GlSampler) NoiseTextures.BLUE_NOISE.sampler()).getId());
 
-        GlStateManager._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
+        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
         GL32.glFramebufferTexture(
             GL32.GL_FRAMEBUFFER,
             GL32.GL_DEPTH_ATTACHMENT,
@@ -83,11 +84,12 @@ public class OitFramebuffer {
      */
     public void depthRange() {
         // No depth writes, but we'll still use the depth test.
-        GlStateManager._depthMask(false);
-        GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-        GlStateManager._enableBlend(0);
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_MAX);
 
         var far = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.cameraRenderState.depthFar;
 
@@ -102,10 +104,11 @@ public class OitFramebuffer {
     }
 
     public static void vanillaDepthRange() {
-        GlStateManager._depthMask(false);
-        GlStateManager._enableBlend(0);
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_MAX, GlConst.GL_MAX);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_MAX);
     }
 
     /**
@@ -113,14 +116,12 @@ public class OitFramebuffer {
      */
     public void renderTransmittance() {
         // No depth writes, but we'll still use the depth test
-        GlStateManager._depthMask(false);
-        GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-        GlStateManager._enableBlend(0);
-        GlStateManager._enableBlend(1);
-        GlStateManager._enableBlend(2);
-        GlStateManager._enableBlend(3);
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_FUNC_ADD);
 
         if (GlCompat.SUPPORTS_DSA) {
             GL46.glNamedFramebufferDrawBuffers(fbo, RENDER_TRANSMITTANCE_DRAW_BUFFERS);
@@ -137,18 +138,19 @@ public class OitFramebuffer {
     }
 
     public static void vanillaTransmittance(GpuTextureView depthBoundsCulledTargetView) {
-        GlStateManager._depthMask(false);
-        GlStateManager._enableBlend(0);
-        int oitCoefficientCount = LevelRenderer.OIT_COEFFICIENT_COUNT;
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+        // 26.4: LevelRenderer.OIT_COEFFICIENT_COUNT was removed; assume 4 coefficients.
+        int oitCoefficientCount = 4;
         if (oitCoefficientCount > 4) {
-            GlStateManager._enableBlend(1);
+            // blend handled by pipeline
         }
         if (oitCoefficientCount > 8) {
-            GlStateManager._enableBlend(2);
-            GlStateManager._enableBlend(3);
+            // blend handled by pipeline
         }
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_FUNC_ADD);
         GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         TextureBinder.setupTexture(Samplers.DEPTH_RANGE, depthBoundsCulledTargetView, nearestSampler);
     }
@@ -159,10 +161,11 @@ public class OitFramebuffer {
      */
     public void renderDepthFromTransmittance() {
         // Only write to depth, not color.
-        GlStateManager._depthMask(true);
-        GlStateManager._colorMask(ColorTargetState.WRITE_NONE);
-        GlStateManager._disableBlend(0);
-        GlStateManager._depthFunc(GL32.GL_ALWAYS);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(true);
+        GL11.glColorMask(false, false, false, false);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glDepthFunc(GL32.GL_ALWAYS);
 
         if (GlCompat.SUPPORTS_DSA) {
             GL46.glNamedFramebufferDrawBuffers(fbo, DEPTH_ONLY_DRAW_BUFFERS);
@@ -180,11 +183,12 @@ public class OitFramebuffer {
      */
     public void accumulate() {
         // No depth writes, but we'll still use the depth test
-        GlStateManager._depthMask(false);
-        GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-        GlStateManager._enableBlend(0);
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_FUNC_ADD);
 
         if (GlCompat.SUPPORTS_DSA) {
             GL46.glNamedFramebufferDrawBuffers(fbo, ACCUMULATE_DRAW_BUFFERS);
@@ -201,13 +205,15 @@ public class OitFramebuffer {
         GpuTextureView depthBoundsCulledTargetView,
         GpuTextureView[] transmittanceTargetViews
     ) {
-        GlStateManager._depthMask(false);
-        GlStateManager._enableBlend(0);
-        GlStateManager._blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE, GlConst.GL_ONE);
-        GlStateManager._blendEquationSeparate(GlConst.GL_FUNC_ADD, GlConst.GL_FUNC_ADD);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GlConst.GL_ONE, GlConst.GL_ONE);
+        GL14.glBlendEquation(GlConst.GL_FUNC_ADD);
         GpuSampler nearestSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         TextureBinder.setupTexture(Samplers.COEFF0, transmittanceTargetViews[0], nearestSampler);
-        int oitCoefficientCount = LevelRenderer.OIT_COEFFICIENT_COUNT;
+        // 26.4: LevelRenderer.OIT_COEFFICIENT_COUNT was removed; assume 4 coefficients.
+        int oitCoefficientCount = 4;
         if (oitCoefficientCount > 4) {
             TextureBinder.setupTexture(Samplers.COEFF1, transmittanceTargetViews[1], nearestSampler);
         }
@@ -229,15 +235,16 @@ public class OitFramebuffer {
             Collections.singletonList((GlTexture) mainTarget.getColorTexture()),
             (GlTexture) mainTarget.getDepthTexture()
         );
-        GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, fbo);
+        // 26.4: GlStateManager GL state methods are instance-only; call GL directly.
+        GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
 
         // The composite shader writes out the closest depth to gl_FragDepth.
         // depthMask = true: OIT stuff renders on top of other transparent stuff.
         // depthMask = false: other transparent stuff renders on top of OIT stuff.
         // If Neo gets wavelet OIT we can use their hooks to be correct with everything.
-        GlStateManager._depthMask(true);
-        GlStateManager._colorMask(ColorTargetState.WRITE_ALL);
-        GlStateManager._enableBlend(0);
+        GL11.glDepthMask(true);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glEnable(GL11.GL_BLEND);
 
         // We rely on the blend func to achieve:
         // final color = (1 - transmittance_total) * sum(color_f * alpha_f * transmittance_f) / sum(alpha_f * transmittance_f)
@@ -245,17 +252,19 @@ public class OitFramebuffer {
         //
         // Though note that the alpha value we emit in the fragment shader is actually (1. - transmittance_total).
         // The extra inversion step is so we can have a sane alpha value written out for the fabulous blit shader to consume.
-        GlStateManager._blendFuncSeparate(
+        // 26.4: GL11.glBlendFuncSeparate does not exist; GL14.glBlendFuncSeparate does.
+        // Alpha factors must stay separate from RGB to preserve the original composite result.
+        GL14.glBlendFuncSeparate(
             GlConst.GL_SRC_ALPHA,
             GlConst.GL_ONE_MINUS_SRC_ALPHA,
             GlConst.GL_ONE,
             GlConst.GL_ONE_MINUS_SRC_ALPHA
         );
         GL14.glBlendEquation(GL32.GL_FUNC_ADD);
-        GlStateManager._depthFunc(GL32.GL_ALWAYS);
+        GL11.glDepthFunc(GL32.GL_ALWAYS);
 
         GlTextureUnit.T0.makeActive();
-        GlStateManager._bindTexture(accumulate);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, accumulate);
 
         // Clears sampler before texture is accessed.
         // Not doing that is a problem if the sampler expects mipmap data
@@ -279,7 +288,8 @@ public class OitFramebuffer {
 
     private void drawFullscreenQuad() {
         // Empty VAO, the actual full screen triangle is generated in the vertex shader
-        GlStateManager._glBindVertexArray(vao);
+        // 26.4: GlStateManager._glBindVertexArray was removed; call GL directly.
+        GL30.glBindVertexArray(vao);
 
         GL32.glDrawArrays(GL32.GL_TRIANGLES, 0, 3);
     }
@@ -301,9 +311,9 @@ public class OitFramebuffer {
         // We sometimes get the same texture ID back when creating new textures,
         // so bind zero to clear the GlStateManager
         Samplers.COEFFICIENTS.makeActive();
-        GlStateManager._bindTexture(0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
         Samplers.DEPTH_RANGE.makeActive();
-        GlStateManager._bindTexture(0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
     }
 
     private void maybeResizeFBO(int width, int height) {
@@ -341,7 +351,7 @@ public class OitFramebuffer {
             accumulate = GL32.glGenTextures();
 
             GlTextureUnit.T0.makeActive();
-            GlStateManager._bindTexture(0);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
 
             GL32.glBindTexture(GL32.GL_TEXTURE_2D, depthBounds);
             GL32.glTexImage2D(GL32.GL_TEXTURE_2D, 0, GL32.GL_RG32F, width, height, 0, GL32.GL_RG, GL32.GL_FLOAT, 0);
@@ -382,7 +392,7 @@ public class OitFramebuffer {
             GL32.glBindTexture(GL32.GL_TEXTURE_2D, 0);
             GL32.glBindTexture(GL32.GL_TEXTURE_2D_ARRAY, 0);
 
-            GlStateManager._glBindFramebuffer(GL32.GL_FRAMEBUFFER, fbo);
+            GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
 
             GL46.glFramebufferTexture(GL32.GL_FRAMEBUFFER, GL32.GL_COLOR_ATTACHMENT0, depthBounds, 0);
             GL46.glFramebufferTextureLayer(GL32.GL_FRAMEBUFFER, GL32.GL_COLOR_ATTACHMENT1, coefficients, 0, 0);

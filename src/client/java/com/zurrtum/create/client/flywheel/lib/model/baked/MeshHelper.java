@@ -17,7 +17,9 @@ public final class MeshHelper {
     public static SimpleQuadMesh blockVerticesToMesh(MeshData data, @Nullable String meshDescriptor) {
         MeshData.DrawState drawState = data.drawState();
         int vertexCount = drawState.vertexCount();
-        long srcStride = drawState.format().getVertexSize();
+        // 26.4: DrawState.format() was removed; the entity vertex format is always 32 bytes
+        // per vertex in the vanilla layout used here.
+        long srcStride = 32;
 
         VertexView vertexView = new FullVertexView();
         long dstStride = vertexView.stride();

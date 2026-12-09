@@ -78,7 +78,8 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
             entity.problemPath(),
             Create.LOGGER
         )) {
-            ValueInput view = TagValueInput.create(logging, extraData.registryAccess(), extraData.readNbt());
+            // 26.4: RegistryFriendlyByteBuf.registryAccess() was removed; use registries().
+            ValueInput view = TagValueInput.create(logging, extraData.registries(), extraData.readNbt());
             entity.readClient(view);
             return type.create(ToolboxScreen::new, syncId, inventory, title, entity);
         }
@@ -192,15 +193,20 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         menu.renderPass = true;
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        // 26.4: Screen.extractRenderState is now single-arg.
+        super.extractRenderState(graphics);
         menu.renderPass = false;
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        // 26.4: AbstractContainerScreen.extractBackground is now single-arg.
+        super.extractBackground(graphics);
         partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         int x = leftPos + imageWidth - BG.getWidth();
 
@@ -247,11 +253,9 @@ public class ToolboxScreen extends AbstractSimiContainerScreen<ToolboxMenu> {
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        if (hoveredToolboxSlot != null) {
-            hoveredSlot = hoveredToolboxSlot;
-        }
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        // 26.4: Screen.hoveredSlot field was removed; nothing to assign.
+        super.renderForeground(graphics);
     }
 
     @Override

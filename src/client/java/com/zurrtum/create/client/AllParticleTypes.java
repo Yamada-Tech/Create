@@ -1,23 +1,24 @@
 package com.zurrtum.create.client;
 
 import com.zurrtum.create.client.infrastructure.particle.*;
-import net.minecraft.client.particle.ParticleResources;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 
 import static com.zurrtum.create.AllParticleTypes.*;
 
 public class AllParticleTypes {
-    public static void register(ParticleResources particle) {
-        particle.register(ROTATION_INDICATOR, RotationIndicatorParticle.Factory::new);
-        particle.register(AIR_FLOW, AirFlowParticle.Factory::new);
-        particle.register(AIR, AirParticle.Factory::new);
-        particle.register(STEAM_JET, SteamJetParticle.Factory::new);
-        particle.register(CUBE, new CubeParticle.Factory());
-        particle.register(FLUID_PARTICLE, new FluidParticle.Factory());
-        particle.register(BASIN_FLUID, new BasinFluidParticle.Factory());
-        particle.register(WIFI, BasicParticleFactory::wifi);
-        particle.register(SOUL, BasicParticleFactory::soul);
-        particle.register(SOUL_BASE, BasicParticleFactory::soulBase);
-        particle.register(SOUL_PERIMETER, BasicParticleFactory::soul);
-        particle.register(SOUL_EXPANDING_PERIMETER, BasicParticleFactory::soul);
+    public static void register() {
+        ParticleProviderRegistry providers = ParticleProviderRegistry.getInstance();
+        providers.register(ROTATION_INDICATOR, spriteSet -> new RotationIndicatorParticle.Factory(spriteSet));
+        providers.register(AIR_FLOW, spriteSet -> new AirFlowParticle.Factory(spriteSet));
+        providers.register(AIR, spriteSet -> new AirParticle.Factory(spriteSet));
+        providers.register(STEAM_JET, spriteSet -> new SteamJetParticle.Factory(spriteSet));
+        providers.register(CUBE, spriteSet -> new CubeParticle.Factory());
+        providers.register(FLUID_PARTICLE, spriteSet -> new FluidParticle.Factory());
+        providers.register(BASIN_FLUID, spriteSet -> new BasinFluidParticle.Factory());
+        providers.register(WIFI, BasicParticleFactory::wifi);
+        providers.register(SOUL, BasicParticleFactory::soul);
+        providers.register(SOUL_BASE, BasicParticleFactory::soulBase);
+        providers.register(SOUL_PERIMETER, BasicParticleFactory::soul);
+        providers.register(SOUL_EXPANDING_PERIMETER, BasicParticleFactory::soul);
     }
 }

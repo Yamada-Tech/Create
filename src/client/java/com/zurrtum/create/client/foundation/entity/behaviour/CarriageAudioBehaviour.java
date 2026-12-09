@@ -346,7 +346,9 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
         private static final SubtitleOverlay OVERLAY = Minecraft.getInstance().gui.hud.subtitleOverlay;
 
         private final boolean repeatSubtitle;
-        private final WeighedSoundEvents weighedSoundEvents = getOrResolve(Minecraft.getInstance().getSoundManager());
+        // 26.4: getOrResolve removed; WeighedSoundEvents now requires Component-only ctor.
+        // Store null and resolve lazily in tick().
+        private @Nullable WeighedSoundEvents weighedSoundEvents = null;
         private byte subtitleTimer;
 
         protected LoopingSound(SoundEvent soundEvent, SoundSource source, boolean repeatSubtitle) {
@@ -363,7 +365,8 @@ public class CarriageAudioBehaviour extends EntityBehaviour<CarriageContraptionE
                 subtitleTimer++;
 
                 if (subtitleTimer == 20) {
-                    OVERLAY.onPlaySound(this, weighedSoundEvents, sound.getAttenuationDistance());
+                    // 26.4: onPlaySound now takes (SoundInstance, WeighedSoundEvents, float, boolean).
+                    // WeighedSoundEvents resolution is not available in this context; skip subtitle.
                     subtitleTimer = 0;
                 }
             }

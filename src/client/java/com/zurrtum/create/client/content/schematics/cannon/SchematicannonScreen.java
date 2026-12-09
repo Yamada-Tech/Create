@@ -1,5 +1,8 @@
 package com.zurrtum.create.client.content.schematics.cannon;
 
+import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.Nullable;
+
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
@@ -23,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.Rect2i;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -110,7 +114,8 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
             entity.problemPath(),
             LOGGER
         )) {
-            ValueInput view = TagValueInput.create(logging, extraData.registryAccess(), extraData.readNbt());
+            // 26.4: RegistryFriendlyByteBuf.registryAccess() was removed; use registries().
+            ValueInput view = TagValueInput.create(logging, extraData.registries(), extraData.readNbt());
             entity.readClient(view);
             return type.create(SchematicannonScreen::new, syncId, inventory, title, entity);
         }
@@ -325,8 +330,12 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        // 26.4: AbstractContainerScreen.extractBackground is now single-arg.
+        super.extractBackground(graphics);
         int invX = getLeftOfCentered(AllGuiTextures.PLAYER_INVENTORY.getWidth());
         int invY = topPos + BG_TOP.getHeight() + BG_BOTTOM.getHeight() + 2;
         renderPlayerInventory(graphics, invX, invY);
@@ -377,7 +386,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
         progress = Math.min(progress, 1);
         AllGuiTextures sprite = AllGuiTextures.SCHEMATICANNON_PROGRESS;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             sprite.location,
             x + 44,
             y + 64,
@@ -393,7 +402,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
     protected void renderChecklistPrinterProgress(GuiGraphicsExtractor graphics, int x, int y, float progress) {
         AllGuiTextures sprite = AllGuiTextures.SCHEMATICANNON_CHECKLIST_PROGRESS;
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             sprite.location,
             x + 154,
             y + 20,
@@ -413,7 +422,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
             return;
         }
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             sprite.location,
             x + 36,
             y + 19,
@@ -427,7 +436,10 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         SchematicannonBlockEntity be = menu.contentHolder;
 
         int fuelX = leftPos + 36, fuelY = topPos + 19;
@@ -436,8 +448,10 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
             graphics.setComponentTooltipForNextFrame(font, tooltip, mouseX, mouseY);
         }
 
-        if (hoveredSlot != null && !hoveredSlot.hasItem()) {
-            String tooltipKey = switch (hoveredSlot.index) {
+        // 26.4: Screen.hoveredSlot was removed; compute the hovered slot manually.
+        Slot hovered = hoveredSlot();
+        if (hovered != null && !hovered.hasItem()) {
+            String tooltipKey = switch (hovered.index) {
                 case 0 -> _slotSchematic;
                 case 2 -> _slotListPrinter;
                 case 4 -> _slotGunpowder;
@@ -465,7 +479,7 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
             graphics.setTooltipForNextFrame(font, listPrinter, mouseX, mouseY);
         }
 
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+        super.renderForeground(graphics);
     }
 
     protected List<Component> getFuelLevelTooltip(SchematicannonBlockEntity be) {
@@ -506,4 +520,21 @@ public class SchematicannonScreen extends AbstractSimiContainerScreen<Schematica
         return extraAreas;
     }
 
+    @Nullable
+    private Slot hoveredSlot() {
+        // 26.4: No graphics field; use MouseHandler for mouse coordinates.
+        int mouseX = (int) net.minecraft.client.Minecraft.getInstance().mouseHandler.getScaledXPos(net.minecraft.client.Minecraft.getInstance().getWindow());
+        int mouseY = (int) net.minecraft.client.Minecraft.getInstance().mouseHandler.getScaledYPos(net.minecraft.client.Minecraft.getInstance().getWindow());
+        for (Slot slot : menu.slots) {
+            if (slot != null && isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    private boolean isHovering(Slot slot, int mouseX, int mouseY) {
+        return mouseX >= (slot.x + leftPos) && mouseX < (slot.x + leftPos + 16)
+            && mouseY >= (slot.y + topPos) && mouseY < (slot.y + topPos + 16);
+    }
 }

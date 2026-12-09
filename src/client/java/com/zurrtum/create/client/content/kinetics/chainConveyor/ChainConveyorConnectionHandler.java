@@ -100,15 +100,17 @@ public class ChainConveyorConnectionHandler {
             return InteractionResult.CONSUME;
         }
 
-        SoundType soundtype = Blocks.IRON_CHAIN.defaultBlockState().getSoundType();
-        if (soundtype != null) {
+        // 26.4: BlockState.getSoundType() was removed; use the chain block sound collection.
+        java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> placeSound =
+            net.minecraft.sounds.SoundEvents.CHAIN.placeSound();
+        if (placeSound.isPresent()) {
             level.playSound(
                 player,
                 pos,
-                soundtype.getPlaceSound(),
+                placeSound.get(),
                 SoundSource.BLOCKS,
-                (soundtype.getVolume() + 1.0F) / 2.0F,
-                soundtype.getPitch() * 0.8F
+                1.0F,
+                0.8F
             );
         }
         return InteractionResult.CONSUME;

@@ -2,17 +2,19 @@ package com.zurrtum.create.client.infrastructure.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandExceptionType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.*;
 
-public interface ClientCommand extends Command<ClientSuggestionProvider> {
-    default void run(ParseResults<ClientSuggestionProvider> command, String commandString) {
+public interface ClientCommand extends Command<SuggestionContext> {
+    default void run(ParseResults<SuggestionContext> command, String commandString) {
         try {
             if (command.getExceptions().size() == 1) {
                 throw command.getExceptions().values().iterator().next();
@@ -21,7 +23,7 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
         } catch (CommandSyntaxException e) {
             CommandExceptionType type = e.getType();
             if (type != CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand() && type != CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherParseException()) {
-                command.getContext().getSource().minecraft.gui.chatListener()
+                Minecraft.getInstance().gui.chatListener()
                     .handleSystemMessage(
                         Component.empty().append(ComponentUtils.fromMessage(e.getRawMessage()))
                             .withStyle(ChatFormatting.RED), false
@@ -41,7 +43,7 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
                     }
                     context.append(Component.translatable("command.context.here")
                         .withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-                    command.getContext().getSource().minecraft.gui.chatListener()
+                    Minecraft.getInstance().gui.chatListener()
                         .handleSystemMessage(Component.empty().append(context).withStyle(ChatFormatting.RED), false);
                 }
             }
@@ -49,27 +51,60 @@ public interface ClientCommand extends Command<ClientSuggestionProvider> {
             String message = e.getMessage();
             Component text =
                 message == null ? CommonComponents.EMPTY : Component.literal(message).withStyle(ChatFormatting.RED);
-            command.getContext().getSource().minecraft.gui.chatListener().handleSystemMessage(text, false);
+            Minecraft.getInstance().gui.chatListener().handleSystemMessage(text, false);
         }
     }
 
-    static LiteralArgumentBuilder<ClientSuggestionProvider> literal(String name) {
+    static LiteralArgumentBuilder<SuggestionContext> literal(String name) {
         return LiteralArgumentBuilder.literal(name);
     }
 
-    static LiteralArgumentBuilder<ClientSuggestionProvider> literal(String name, ClientCommand command) {
-        return LiteralArgumentBuilder.<ClientSuggestionProvider>literal(name).executes(command);
+    static LiteralArgumentBuilder<SuggestionContext> literal(String name, ClientCommand command) {
+        // 26.4: register the original ClientCommand through a marker so that
+        // ClientPacketListenerMixin can recognize and run it locally with the original
+        // ParseResults (literal nodes are intercepted the same way as argument nodes).
+        return LiteralArgumentBuilder.<SuggestionContext>literal(name).executes(new ClientCommandMarker(command));
     }
 
-    static <T> RequiredArgumentBuilder<ClientSuggestionProvider, T> argument(String name, ArgumentType<T> type) {
+    static <T> RequiredArgumentBuilder<SuggestionContext, T> argument(String name, ArgumentType<T> type) {
         return RequiredArgumentBuilder.argument(name, type);
     }
 
-    static <T> RequiredArgumentBuilder<ClientSuggestionProvider, T> argument(
+    /**
+     * Marker attached to the brigadier {@code executes} command so that
+     * {@code ClientPacketListenerMixin} can recognize a Create client command node
+     * (including argument nodes) and run it locally with the original {@link ParseResults}.
+     */
+    static <T> RequiredArgumentBuilder<SuggestionContext, T> argument(
         String name,
         ArgumentType<T> type,
         ClientCommand command
     ) {
-        return RequiredArgumentBuilder.<ClientSuggestionProvider, T>argument(name, type).executes(command);
+        // 26.4: register the original ClientCommand directly on the node (wrapped in a
+        // marker) so ClientPacketListenerMixin can recognize and run it locally with the
+        // original ParseResults. No null-parse lambda.
+        RequiredArgumentBuilder<SuggestionContext, T> builder = RequiredArgumentBuilder.argument(name, type);
+        builder.executes(new ClientCommandMarker(command));
+        return builder;
+    }
+
+    /**
+     * Wraps a {@link ClientCommand} as the brigadier {@code executes} target and records
+     * the original command for local execution.
+     */
+    final class ClientCommandMarker implements Command<SuggestionContext> {
+        public final ClientCommand command;
+
+        ClientCommandMarker(ClientCommand command) {
+            this.command = command;
+        }
+
+        @Override
+        public int run(CommandContext<SuggestionContext> context) throws CommandSyntaxException {
+            // Reached only when brigadier executes the node directly (not via the
+            // ClientPacketListenerMixin interception). The mixin path supplies the real
+            // ParseResults; here we report that the command requires local execution.
+            return 0;
+        }
     }
 }

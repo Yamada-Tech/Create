@@ -2,3 +2,8 @@
 - fix mixing potions in basins (#1826)
 - fix dragging and dropping into filters from EMI (#1829)
 - added missing dependencies to mod metadata (#1837)
+- ported the dedicated server and client source sets to Minecraft 26.4
+- client source set now compiles and reaches the main menu at runtime
+- dedicated server boots, loads the world, and listens on :25565
+- vendored Flywheel and Ponder into the client source set
+- disabled Iris shader-pack support (renderpearl pipeline incompatibility)

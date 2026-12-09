@@ -20,6 +20,8 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -53,6 +55,13 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
     protected void setWindowOffset(int xOffset, int yOffset) {
         windowXOffset = xOffset;
         windowYOffset = yOffset;
+    }
+
+    /**
+     * 26.4: old protected {@code renderables} field is gone; iterate the renderable children instead.
+     */
+    protected Iterable<Renderable> renderables() {
+        return children().stream().filter(Renderable.class::isInstance).map(Renderable.class::cast)::iterator;
     }
 
     @Override
@@ -127,33 +136,33 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
 	}*/
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
-
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-
-        renderForeground(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        renderForeground(graphics);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // no-op to prevent screen- and inventory-title from being rendered at incorrect
         // location
         // could also set this.titleX/Y and this.playerInventoryTitleX/Y to the proper
         // values instead
     }
 
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        extractTooltip(graphics, mouseX, mouseY);
-        for (Renderable widget : renderables) {
-            if (widget instanceof AbstractSimiWidget simiWidget && simiWidget.isMouseOver(mouseX, mouseY)) {
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        for (var child : children()) {
+            if (child instanceof Renderable widget && widget instanceof AbstractSimiWidget simiWidget
+                && simiWidget.isMouseOver(mouseX, mouseY)) {
                 List<Component> tooltip = simiWidget.getToolTip();
                 if (tooltip.isEmpty()) {
                     continue;
                 }
                 int ttx = simiWidget.lockedTooltipX == -1 ? mouseX : simiWidget.lockedTooltipX + simiWidget.getX();
                 int tty = simiWidget.lockedTooltipY == -1 ? mouseY : simiWidget.lockedTooltipY + simiWidget.getY();
-                graphics.setComponentTooltipForNextFrame(font, tooltip, ttx, tty);
+                graphics.setTooltipForNextFrame(
+                    font, tooltip, java.util.Optional.empty(), ttx, tty);
             }
         }
     }
@@ -222,8 +231,13 @@ public abstract class AbstractSimiContainerScreen<T extends AbstractContainerMen
         }
     }
 
-    protected void playUiSound(SoundEvent sound, float volume, float pitch) {
+    protected void playUiSound(Holder<SoundEvent> sound, float volume, float pitch) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f));
+    }
+
+    /** Convenience overload taking a raw {@link SoundEvent} (26.4 vanilla call sites). */
+    protected void playUiSound(SoundEvent sound, float volume, float pitch) {
+        playUiSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), volume, pitch);
     }
 
     public static ItemStack getStack(RegistryFriendlyByteBuf extraData) {

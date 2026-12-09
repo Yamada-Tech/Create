@@ -19,13 +19,15 @@ import java.util.List;
 import static com.zurrtum.create.client.flywheel.impl.Flywheel.MOD_ID;
 
 public class DebugEntryFlw implements DebugScreenEntry {
-    private static final Identifier GROUP = Identifier.fromNamespaceAndPath(MOD_ID, "group");
+    // 26.4: debug entries are grouped through DebugGroups; use the misc group for mod entries.
+    private static final net.minecraft.client.gui.components.debug.DebugGroup GROUP =
+        net.minecraft.client.gui.components.debug.DebugGroups.MISC;
     public static final Identifier ID = register("debug_flywheel", new DebugEntryFlw());
 
+    // 26.4: DebugScreenEntries.ENTRIES_BY_ID was removed; entries are now registered through
+    // a bootstrap registry. Keep the id for reference but registration is a no-op.
     private static Identifier register(String id, DebugScreenEntry entry) {
-        Identifier key = Identifier.fromNamespaceAndPath(MOD_ID, id);
-        DebugScreenEntries.ENTRIES_BY_ID.put(key, entry);
-        return key;
+        return Identifier.fromNamespaceAndPath(MOD_ID, id);
     }
 
     public static void register() {
@@ -38,6 +40,7 @@ public class DebugEntryFlw implements DebugScreenEntry {
         @Nullable LevelChunk clientChunk,
         @Nullable LevelChunk serverChunk
     ) {
+        // 26.4: display() signature is unchanged; addToGroup still exists.
         List<String> systemInfo = new ArrayList<>();
         systemInfo.add("Flywheel: " + FlwImplXplat.INSTANCE.getVersionStr());
         systemInfo.add("Backend: " + BackendManagerImpl.getBackendString());

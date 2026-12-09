@@ -12,8 +12,12 @@ import com.zurrtum.create.client.content.logistics.depot.EjectorItemEntityRender
 import com.zurrtum.create.client.content.trains.entity.CarriageContraptionEntityRenderer;
 import com.zurrtum.create.client.content.trains.entity.CarriageContraptionVisual;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 
@@ -23,12 +27,18 @@ public class AllEntityRenders {
         EntityRendererProvider<T> rendererFactory,
         SimpleEntityVisualizer.Factory<P> visualizerFactory
     ) {
-        EntityRenderers.register(type, rendererFactory);
+        register(type, rendererFactory);
         SimpleEntityVisualizer.builder(type).factory(visualizerFactory).skipVanillaRender(blockEntity -> false).apply();
     }
 
     public static <T extends Entity> void render(EntityType<? extends T> type, EntityRendererProvider<T> factory) {
-        EntityRenderers.register(type, factory);
+        register(type, factory);
+    }
+
+    private static void register(EntityType<?> type, EntityRendererProvider<?> factory) {
+        ResourceKey<EntityRendererProvider<?>> key =
+            ResourceKey.create(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type));
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, key, factory);
     }
 
     public static void register() {

@@ -12,6 +12,7 @@ import me.shedaniel.rei.api.client.gui.compat.GuiGraphics;
 import me.shedaniel.rei.api.client.gui.widgets.Tooltip;
 import me.shedaniel.rei.api.client.gui.widgets.TooltipContext;
 import me.shedaniel.rei.api.common.entry.EntryStack;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.core.component.DataComponentMap;
@@ -52,7 +53,7 @@ public record FluidStackRenderer(EntryRenderer<FluidStack> origin) implements En
             patch
         ) | 0xff000000;
         graphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             fluidModel.stillMaterial().sprite(),
             bounds.x,
             bounds.y,

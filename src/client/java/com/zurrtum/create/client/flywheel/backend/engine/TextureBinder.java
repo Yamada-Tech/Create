@@ -34,11 +34,13 @@ public class TextureBinder {
             GL11.glBindTexture(target, texture.glId());
         } else {
             target = GlConst.GL_TEXTURE_2D;
-            GlStateManager._bindTexture(texture.glId());
+            // 26.4: GlStateManager._bindTexture is instance-only; call GL directly.
+            GL11.glBindTexture(target, texture.glId());
         }
         GL33C.glBindSampler(unit.number, ((GlSampler) sampler).getId());
         int mipLevel = textureView.baseMipLevel();
-        GlStateManager._texParameter(target, GL12.GL_TEXTURE_BASE_LEVEL, mipLevel);
-        GlStateManager._texParameter(target, GL12.GL_TEXTURE_MAX_LEVEL, mipLevel + textureView.mipLevels() - 1);
+        // 26.4: GlStateManager._texParameter was removed; call GL directly.
+        GL11.glTexParameteri(target, GL12.GL_TEXTURE_BASE_LEVEL, mipLevel);
+        GL11.glTexParameteri(target, GL12.GL_TEXTURE_MAX_LEVEL, mipLevel + textureView.mipLevels() - 1);
     }
 }

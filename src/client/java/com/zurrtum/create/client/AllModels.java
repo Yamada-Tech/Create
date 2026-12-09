@@ -3,9 +3,10 @@ package com.zurrtum.create.client;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.infrastructure.model.*;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel.UnbakedRoot;
 import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.ItemModels;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ColorCollection;
@@ -50,7 +51,7 @@ public class AllModels {
     }
 
     public static <T extends ItemModel.Unbaked> void register(Identifier id, MapCodec<T> codec) {
-        ItemModels.ID_MAPPER.put(id, codec);
+        Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, id, codec);
     }
 
     public static void register() {

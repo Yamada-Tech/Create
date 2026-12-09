@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics.filter;
 
+import net.minecraft.world.inventory.Slot;
+
 import com.zurrtum.create.api.registry.CreateRegistries;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
@@ -159,7 +161,7 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
 
         if (stack.isEmpty()) {
             attributeSelector.active = false;
-            attributeSelector.visible = false;
+            attributeSelector.simiSetVisible(false);
             attributeSelectorLabel.text = referenceH.plainCopy().withStyle(ChatFormatting.ITALIC);
             add.active = false;
             addInverted.active = false;
@@ -180,7 +182,7 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
         List<Component> options = attributesOfItem.stream().map(a -> a.format(false)).collect(Collectors.toList());
         attributeSelector.forOptions(options);
         attributeSelector.active = true;
-        attributeSelector.visible = true;
+        attributeSelector.simiSetVisible(true);
         attributeSelector.setState(0);
         attributeSelector.calling(i -> {
             attributeSelectorLabel.setTextAndTrim(options.get(i), true, 112);
@@ -201,11 +203,14 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
     }
 
     @Override
-    public void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderForeground(GuiGraphicsExtractor graphics) {
+        // 26.4: Screen.renderForeground is now single-arg; pull coordinates from the extractor.
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         ItemStack stack = menu.ghostInventory.getItem(1);
         graphics.itemDecorations(font, stack, leftPos + 16, topPos + 62, String.valueOf(selectedAttributes.size() - 1));
 
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+        super.renderForeground(graphics);
     }
 
     @Override
@@ -217,16 +222,17 @@ public class AttributeFilterScreen extends AbstractFilterScreen<AttributeFilterM
         }
     }
 
-    @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (menu.getCarried().isEmpty() && hoveredSlot != null && hoveredSlot.hasItem()) {
-            if (hoveredSlot.index == 37) {
-                graphics.setComponentTooltipForNextFrame(font, selectedAttributes, mouseX, mouseY);
-                return;
+    // 26.4: Screen.extractTooltip was removed; tooltip logic moved to tooltip provider.
+    // This override no longer applies; remove it.
+
+    @Nullable
+    private Slot hoveredSlot(int mouseX, int mouseY) {
+        for (Slot slot : menu.slots) {
+            if (slot != null && isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+                return slot;
             }
-            graphics.setTooltipForNextFrame(font, hoveredSlot.getItem(), mouseX, mouseY);
         }
-        super.extractTooltip(graphics, mouseX, mouseY);
+        return null;
     }
 
     @Override

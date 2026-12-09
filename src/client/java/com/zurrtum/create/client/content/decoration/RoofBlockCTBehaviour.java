@@ -108,8 +108,11 @@ public class RoofBlockCTBehaviour extends ConnectedTextureBehaviour.Base {
 
     protected boolean connects(BlockAndTintGetter reader, BlockPos pos, BlockState state, BlockState other) {
         double top = state.getCollisionShape(reader, pos).max(Axis.Y);
-        double topOther =
-            other.getSoundType() != BlockSoundSets.COPPER ? 0 : other.getCollisionShape(reader, pos).max(Axis.Y);
+        // 26.4: BlockState.getSoundType() was removed; check membership in the copper block
+        // collection (COPPER_BLOCK is now a WeatheringCopperCollection<Block>).
+        double topOther = !net.minecraft.world.level.block.Blocks.COPPER_BLOCK.asList().contains(other.getBlock())
+            ? 0
+            : other.getCollisionShape(reader, pos).max(Axis.Y);
         return Mth.equal(top, topOther);
     }
 

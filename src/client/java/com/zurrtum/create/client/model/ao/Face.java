@@ -203,7 +203,8 @@ public class Face {
     }
 
     public static void write(int i, QuadInstance output, float ao, int light) {
-        output.setColor(i, ARGB.gray(ao));
+        // 26.4: QuadInstance.setColor(int) is the only overload; set the current vertex color.
+        output.setColor(ARGB.gray(ao));
         output.setLightCoords(i, light);
     }
 

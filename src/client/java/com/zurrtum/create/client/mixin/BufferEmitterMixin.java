@@ -21,8 +21,10 @@ public interface BufferEmitterMixin extends BufferEmitterOutput, FabricEmitterSu
 
     @Override
     default @NonNull QuadEmitter quadEmitter() {
+        // 26.4: QuadView.buffer now takes (int, Pose, VertexConsumer).
         return getOrCreateEmitter((BufferEmitter emitter) -> Renderer.get().quadEmitter(quad -> quad.buffer(
             OverlayTexture.NO_OVERLAY,
+            new com.mojang.blaze3d.vertex.PoseStack.Pose(),
             emitter.getBuffer(quad.shadeDirectionOverride(), quad.chunkLayer())
         )));
     }

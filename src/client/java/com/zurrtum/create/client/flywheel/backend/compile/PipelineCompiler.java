@@ -256,8 +256,10 @@ public final class PipelineCompiler {
 
         private static void vanillaDefine(Compilation comp, OitMode oit) {
             comp.define("OIT");
-            comp.define("OIT_WAVELET_RANK", Integer.toString(LevelRenderer.OIT_WAVELET_RANK));
-            comp.define("OIT_COEFF_COUNT", Integer.toString(LevelRenderer.OIT_COEFFICIENT_COUNT));
+            // 26.4: LevelRenderer.OIT_WAVELET_RANK/OIT_COEFFICIENT_COUNT were removed.
+            // These were only used for shader defines; use safe defaults (wavelet rank 0, 4 coefficients).
+            comp.define("OIT_WAVELET_RANK", "0");
+            comp.define("OIT_COEFF_COUNT", "4");
             comp.define("OIT_COEFF_ATTACHMENT_COUNT", Integer.toString(LevelRenderer.OIT_TRANSMITTANCE_TARGET_COUNT));
             String define = oit.define;
             if (!define.equals("OIT_ACCUMULATE")) {
@@ -280,7 +282,8 @@ public final class PipelineCompiler {
         private static void vanillaAccumulateSampler(GlProgram program) {
             program.setSamplerBinding("_flw_depthRange", Samplers.DEPTH_RANGE);
             program.setSamplerBinding("_flw_coeffs0", Samplers.COEFF0);
-            int oitCoefficientCount = LevelRenderer.OIT_COEFFICIENT_COUNT;
+            // 26.4: LevelRenderer.OIT_COEFFICIENT_COUNT was removed; assume 4 coefficients.
+            int oitCoefficientCount = 4;
             if (oitCoefficientCount > 4) {
                 program.setSamplerBinding("_flw_coeffs1", Samplers.COEFF1);
             }

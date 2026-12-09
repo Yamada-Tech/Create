@@ -16,6 +16,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 public class JunkWidget extends Widget {
+    // 26.4: Widget is abstract and requires extractRenderState; delegate to render().
+    @Override
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+        // Rendering is done through the REI GuiGraphics path; nothing to extract here.
+    }
     private final Rectangle bounds;
     private final float chance;
 

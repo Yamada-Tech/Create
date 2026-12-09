@@ -37,40 +37,45 @@ public class GlStateTracker {
     }
 
     public static State getRestoreState() {
-        return new State(BUFFERS.clone(), vao, program, GlStateManager.activeTexture + GlConst.GL_TEXTURE0);
+        // 26.4: GlStateManager.activeTexture was removed; query the current texture unit via GL.
+        int active = org.lwjgl.opengl.GL13.glGetInteger(org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE);
+        return new State(BUFFERS.clone(), vao, program, active);
     }
 
     public static void bindVao(int vao) {
         if (vao != GlStateTracker.vao) {
-            GlStateManager._glBindVertexArray(vao);
+            // 26.4: GlStateManager._glBindVertexArray was removed; call GL directly.
+            org.lwjgl.opengl.GL30.glBindVertexArray(vao);
         }
     }
 
     public static void bindBuffer(GlBufferType type, int buffer) {
         if (BUFFERS[type.ordinal()] != buffer || type == GlBufferType.ELEMENT_ARRAY_BUFFER) {
-            GlStateManager._glBindBuffer(type.glEnum, buffer);
+            // 26.4: GlStateManager._glBindBuffer was removed; call GL directly.
+            org.lwjgl.opengl.GL15.glBindBuffer(type.glEnum, buffer);
         }
     }
 
     public record State(int[] buffers, int vao, int program, int activeTexture) implements AutoCloseable {
         public void restore() {
+            // 26.4: GlStateManager GL state methods were removed; call GL directly.
             if (vao != GlStateTracker.vao) {
-                GlStateManager._glBindVertexArray(vao);
+                org.lwjgl.opengl.GL30.glBindVertexArray(vao);
             }
 
             GlBufferType[] values = GlBufferType.values();
 
             for (int i = 0; i < values.length; i++) {
                 if (buffers[i] != BUFFERS[i] && values[i] != GlBufferType.ELEMENT_ARRAY_BUFFER) {
-                    GlStateManager._glBindBuffer(values[i].glEnum, buffers[i]);
+                    org.lwjgl.opengl.GL15.glBindBuffer(values[i].glEnum, buffers[i]);
                 }
             }
 
             if (program != GlStateTracker.program) {
-                GlStateManager._glUseProgram(program);
+                org.lwjgl.opengl.GL20.glUseProgram(program);
             }
 
-            GlStateManager._activeTexture(activeTexture);
+            org.lwjgl.opengl.GL13.glActiveTexture(activeTexture);
         }
 
         @Override

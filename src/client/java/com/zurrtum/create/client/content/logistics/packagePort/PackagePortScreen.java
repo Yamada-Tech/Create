@@ -151,14 +151,15 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
 
     @Override
     protected void containerTick() {
-        acceptPackages.visible = menu.contentHolder.target != null;
-        dontAcceptPackages.visible = menu.contentHolder.target != null;
+        acceptPackages.simiSetVisible(menu.contentHolder.target != null);
+        dontAcceptPackages.simiSetVisible(menu.contentHolder.target != null);
         super.containerTick();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        // 26.4: Screen.extractBackground now takes only the graphics argument.
+        super.extractBackground(graphics);
         AllGuiTextures header = frogMode ? AllGuiTextures.FROGPORT_HEADER : AllGuiTextures.POSTBOX_HEADER;
         int x = leftPos;
         int y = topPos;
@@ -192,6 +193,7 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
         graphics.item(menu.contentHolder.target.getIcon(), x + 1, y + 1);
 
         if (addressBox.isHovered()) {
+            // 26.4: extractBackground no longer receives mouse coords; read them from graphics.
             graphics.setComponentTooltipForNextFrame(
                 font, List.of(
                     CreateLang.translate("gui.package_port.catch_packages").color(AbstractSimiWidget.HEADER_RGB)
@@ -200,7 +202,7 @@ public class PackagePortScreen extends AbstractSimiContainerScreen<PackagePortMe
                         .component(),
                     CreateLang.translate("gui.package_port.catch_packages_wildcard").style(ChatFormatting.GRAY)
                         .component()
-                ), pMouseX, pMouseY
+                ), graphics.mouseX(), graphics.mouseY()
             );
         }
     }

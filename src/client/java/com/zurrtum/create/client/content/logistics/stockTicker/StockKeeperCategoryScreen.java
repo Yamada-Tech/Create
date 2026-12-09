@@ -24,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
@@ -111,7 +112,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     protected void startEditing(int index) {
-        confirmButton.visible = false;
+        confirmButton.simiSetVisible(false);
 
         editorConfirm = new IconButton(leftPos + 36 + 131, topPos + 59, AllIcons.I_CONFIRM);
         menu.slotsActive = true;
@@ -140,12 +141,12 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     protected void stopEditing() {
-        confirmButton.visible = true;
+        confirmButton.simiSetVisible(true);
         if (editingItem == null) {
             return;
         }
 
-        playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1, 1);
+        playUiSound(SoundEvents.UI_BUTTON_CLICK, 1, 1);
         removeWidget(editorConfirm);
         removeWidget(editorEditBox);
 
@@ -194,16 +195,19 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         partialTicks = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
 
         if (menu.slotsActive) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            super.extractRenderState(graphics);
         } else {
-            for (Renderable widget : renderables) {
-                widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            for (Renderable widget : renderables()) {
+                widget.extractRenderState(graphics);
             }
-            renderForeground(graphics, mouseX, mouseY, partialTicks);
+            renderForeground(graphics);
         }
     }
 
@@ -413,7 +417,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
                 my
             );
             if (click == InputConstants.MOUSE_BUTTON_LEFT) {
-                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 1.0f);
+                playUiSound(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f);
                 startEditing(-1);
             }
         }
@@ -428,8 +432,8 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-        if (super.hasClickedOutside(mx, my, xo, yo)) {
+    protected boolean hasClickedOutside(double mx, double my) {
+        if (super.hasClickedOutside(mx, my)) {
             if (menu.slotsActive) {
                 for (Slot slot : menu.slots) {
                     if (slot.isActive() && isHovering(slot.x, slot.y, 16, 16, mx, my)) {
@@ -451,7 +455,7 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
             return true;
         }
         if (action(click, null, pMouseX, pMouseY, click.button())) {
-            playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 1.0f);
+            playUiSound(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f);
             return true;
         }
 
@@ -505,8 +509,11 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        super.renderForeground(graphics);
 
         action(null, graphics, mouseX, mouseY, -1);
 
@@ -514,6 +521,9 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
             return;
         }
 
+        // 26.4: hoveredSlot is no longer a protected field; resolve it via getHoveredSlot().
+        var hoveredSlotWidget = getHoveredSlot();
+        var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
         if (hoveredSlot != null && hoveredSlot.container == menu.proxyInventory && hoveredSlot.getItem().isEmpty()) {
             graphics.setComponentTooltipForNextFrame(
                 font, List.of(
@@ -537,8 +547,11 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
+        super.extractBackground(graphics);
         pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         int y = topPos;
         AllGuiTextures.STOCK_KEEPER_CATEGORY_HEADER.render(graphics, leftPos, y);
@@ -599,9 +612,15 @@ public class StockKeeperCategoryScreen extends AbstractSimiContainerScreen<Stock
         renderedItem.getRenderElement().clear();
     }
 
-    @Override
+    /**
+     * 26.4: vanilla dropped the {@code getTooltipFromContainerItem} hook; the base
+     * {@link net.minecraft.client.gui.screens.Screen#getTooltipFromItem} is static, so
+     * this override now extends the equivalent helper directly.
+     */
     protected List<Component> getTooltipFromContainerItem(ItemStack pStack) {
-        List<Component> tooltip = super.getTooltipFromContainerItem(pStack);
+        List<Component> tooltip = Screen.getTooltipFromItem(minecraft, pStack);
+        var hoveredSlotWidget2 = getHoveredSlot();
+        var hoveredSlot = hoveredSlotWidget2 != null ? hoveredSlotWidget2.slot() : null;
         if (hoveredSlot == null || hoveredSlot.container != menu.proxyInventory) {
             return tooltip;
         }

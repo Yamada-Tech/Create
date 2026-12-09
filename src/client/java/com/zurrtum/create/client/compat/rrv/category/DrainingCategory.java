@@ -32,7 +32,8 @@ public class DrainingCategory extends CreateCategory {
         }
         for (Fluid fluid : BuiltInRegistries.FLUID) {
             if (fluid.isSource(fluid.defaultFluidState())) {
-                Item bucket = fluid.getBucket();
+                // 26.4: Fluid.getBucket() now returns a ResourceKey<Item>; resolve it through the registry.
+                Item bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket());
                 if (bucket == Items.AIR) {
                     continue;
                 }

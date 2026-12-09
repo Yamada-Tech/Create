@@ -10,6 +10,7 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.content.trains.schedule.condition.TimeOfDayCondition;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -69,7 +70,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
 
     @Override
     public boolean renderSpecialIcon(TimeOfDayCondition input, GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, getClockTextureId(input), x, y, 0, 0, 16, 16, 16, 16);
+        graphics.blit(AllGuiPipelines.GUI_TEXTURED, getClockTextureId(input), x, y, 0, 0, 16, 16, 16, 16);
         return true;
     }
 
@@ -91,7 +92,7 @@ public class TimeOfDayConditionRender implements IScheduleInput<TimeOfDayConditi
             18, 16, (i, l) -> {
                 i.withRange(0, 60);
                 minuteInput.setValue(i);
-                l.visible = false;
+                l.simiSetVisible(false);
             }, "Minute"
         );
 

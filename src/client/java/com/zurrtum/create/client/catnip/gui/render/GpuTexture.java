@@ -68,9 +68,17 @@ public record GpuTexture(int width, int height, com.mojang.renderpearl.api.textu
         GpuTextureView textureView,
         GpuTextureView depthTextureView
     ) {
+        // 26.4: createRenderPass now takes a RenderPassLayout instead of raw views.
+        com.mojang.renderpearl.api.pipeline.RenderPassLayout layout =
+            com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple(
+                "UI Item Transform texture",
+                GpuFormat.RGBA8_UNORM,
+                GpuFormat.D32_FLOAT
+            );
         try (FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(submitNodeStorage);
              RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                  () -> "UI Item Transform texture",
+                 layout,
                  textureView,
                  Optional.empty(),
                  depthTextureView,

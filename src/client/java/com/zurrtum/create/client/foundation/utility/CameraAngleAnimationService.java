@@ -6,8 +6,6 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 
@@ -94,10 +92,6 @@ public class CameraAngleAnimationService {
         }
     }
 
-    public static void register() {
-        ArgumentTypeInfos.BY_CLASS.put(ModeArgument.class, ModeArgument.INFO);
-    }
-
     public enum Mode implements StringRepresentable {
         LINEAR, EXPONENTIAL;
         public static final Codec<Mode> CODEC = StringRepresentable.fromEnum(Mode::values);
@@ -110,10 +104,15 @@ public class CameraAngleAnimationService {
 
     public static class ModeArgument extends StringRepresentableArgument<Mode> {
         public static final ModeArgument INSTANCE = new ModeArgument();
-        public static final SingletonArgumentInfo<ModeArgument> INFO = SingletonArgumentInfo.contextFree(() -> INSTANCE);
 
         public ModeArgument() {
             super(Mode.CODEC, Mode::values);
+        }
+
+        // 26.4: StringRepresentableArgument now requires a type() override.
+        @Override
+        public net.minecraft.commands.arguments.SerializableArgument.Type<? extends StringRepresentableArgument<Mode>> type() {
+            throw new UnsupportedOperationException("type() is not needed for brigadier arguments");
         }
     }
 }

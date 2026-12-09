@@ -21,6 +21,7 @@ import com.zurrtum.create.foundation.gui.menu.MenuType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -119,26 +120,36 @@ public class BlueprintScreen extends AbstractSimiContainerScreen<BlueprintMenu> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        super.extractBackground(graphics);
         int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
         int invY = topPos + background.getHeight() + 4;
         renderPlayerInventory(graphics, invX, invY);
 
         background.render(graphics, leftPos, topPos);
         graphics.text(font, title, leftPos + 15, topPos + 4, 0xFFFFFFFF, false);
+        extractTooltip(graphics, mouseX, mouseY);
     }
 
-    @Override
+    /**
+     * 26.4: vanilla removed the {@code extractTooltip} hook and the {@code hoveredSlot}
+     * field; the hovered slot is now resolved through {@link #getHoveredSlot()} and the
+     * container-item tooltip goes through the static {@link Screen} helper.
+     * Kept as a regular (non-override) method called from {@link #extractBackground}.
+     */
     protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
+        var hoveredSlotWidget = getHoveredSlot();
+        var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
         if (!menu.getCarried().isEmpty() || hoveredSlot == null || hoveredSlot.container == menu.playerInventory) {
-            super.extractTooltip(graphics, x, y);
             return;
         }
 
         List<Component> list = new LinkedList<>();
         if (hoveredSlot.hasItem()) {
-            list = getTooltipFromContainerItem(hoveredSlot.getItem());
+            list = net.minecraft.client.gui.screens.Screen.getTooltipFromItem(minecraft, hoveredSlot.getItem());
         }
 
         graphics.setComponentTooltipForNextFrame(font, addToTooltip(list, hoveredSlot.getContainerSlot()), x, y);

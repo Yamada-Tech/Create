@@ -26,7 +26,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.WritableLevelData;
@@ -54,8 +54,6 @@ public abstract class ClientLevelMixin extends Level {
         RegistryAccess registryAccess,
         Holder<DimensionType> dimensionTypeRegistration,
         boolean isClientSide,
-        boolean isDebug,
-        long biomeZoomSeed,
         int maxChainedNeighborUpdates
     ) {
         super(
@@ -64,8 +62,6 @@ public abstract class ClientLevelMixin extends Level {
             registryAccess,
             dimensionTypeRegistration,
             isClientSide,
-            isDebug,
-            biomeZoomSeed,
             maxChainedNeighborUpdates
         );
     }
@@ -135,15 +131,17 @@ public abstract class ClientLevelMixin extends Level {
         }
     }
 
-    @WrapOperation(method = "playBreakingSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSoundType()Lnet/minecraft/world/level/block/SoundType;"))
-    private SoundType getHitSound(
+    // 26.4: BlockState.getSounds(LevelReader) still exists; WrapOperation signature must match.
+    @WrapOperation(method = "playBreakingSound(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getSounds(Lnet/minecraft/world/level/LevelReader;)Lnet/minecraft/world/level/block/sounds/BlockSoundSet;"))
+    private BlockSoundSet getHitSound(
         BlockState state,
-        Operation<SoundType> original,
+        net.minecraft.world.level.LevelReader levelReader,
+        Operation<BlockSoundSet> original,
         @Local(argsOnly = true) BlockPos pos
     ) {
         if (state.getBlock() instanceof SoundControlBlock block) {
             return block.getSoundGroup(this, pos);
         }
-        return original.call(state);
+        return original.call(state, levelReader);
     }
 }

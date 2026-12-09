@@ -5,6 +5,7 @@ import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
@@ -56,7 +57,7 @@ public class IconButton extends AbstractSimiWidget {
 
     protected void drawBg(GuiGraphicsExtractor graphics, AllGuiTextures button) {
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             button.location,
             getX(),
             getY(),

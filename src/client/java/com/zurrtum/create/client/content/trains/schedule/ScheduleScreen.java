@@ -216,11 +216,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         boolean allowDeletion
     ) {
         onEditorClose = onClose;
-        confirmButton.visible = false;
-        cyclicButton.visible = false;
-        cyclicIndicator.visible = false;
-        skipProgress.visible = false;
-        resetProgress.visible = false;
+        confirmButton.simiSetVisible(false);
+        cyclicButton.simiSetVisible(false);
+        cyclicIndicator.simiSetVisible(false);
+        skipProgress.simiSetVisible(false);
+        resetProgress.simiSetVisible(false);
 
         scrollInput = new SelectionScrollInput(leftPos + 56, topPos + 65, 143, 16);
         scrollInputLabel = new Label(leftPos + 59, topPos + 69, CommonComponents.EMPTY).withShadow();
@@ -298,11 +298,11 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     protected void stopEditing() {
-        confirmButton.visible = true;
-        cyclicButton.visible = true;
-        cyclicIndicator.visible = true;
-        skipProgress.visible = true;
-        resetProgress.visible = true;
+        confirmButton.simiSetVisible(true);
+        cyclicButton.simiSetVisible(true);
+        cyclicIndicator.simiSetVisible(true);
+        skipProgress.simiSetVisible(true);
+        resetProgress.simiSetVisible(true);
 
         ScheduleDataEntry input;
         if (editingCondition != null) {
@@ -349,7 +349,8 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
             input,
             new ModularGuiLineBuilder(font, editorSubWidgets, leftPos + 77, topPos + 92).speechBubble()
         );
-        editorSubWidgets.loadValues(input.getData(), this::addRenderableWidget, this::addRenderableOnly);
+        // 26.4: Screen.addRenderableOnly was removed; use addRenderableWidget for both.
+        editorSubWidgets.loadValues(input.getData(), this::addRenderableWidget, this::addRenderableWidget);
 
         if (!(input instanceof DestinationInstruction destinationInstruction)) {
             return;
@@ -435,16 +436,19 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         partialTicks = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 
         if (menu.slotsActive) {
-            super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            super.extractRenderState(graphics);
         } else {
-            for (Renderable widget : renderables) {
-                widget.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            for (Renderable widget : renderables()) {
+                widget.extractRenderState(graphics);
             }
-            renderForeground(graphics, mouseX, mouseY, partialTicks);
+            renderForeground(graphics);
         }
     }
 
@@ -753,7 +757,13 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
         }
 
         if (text != null) {
-            graphics.text(font, font.substrByWidth(text, 120).getString(), hasItem ? 28 : 8, 4, 0xff_f2f2ee, true);
+            // 26.4: FormattedText.getString() now requires an index; flatten via visitUnbounded.
+            StringBuilder textBuilder = new StringBuilder();
+            font.substrByWidth(text, 120).visitUnbounded(s -> {
+                textBuilder.append(s);
+                return java.util.Optional.of(Boolean.TRUE);
+            });
+            graphics.text(font, textBuilder.toString(), hasItem ? 28 : 8, 4, 0xff_f2f2ee, true);
         }
 
         matrixStack.popMatrix();
@@ -1172,15 +1182,19 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         Matrix3x2fStack matrixStack = graphics.pose();
         if (destinationSuggestions != null) {
             matrixStack.pushMatrix();
-            destinationSuggestions.extractRenderState(graphics, mouseX, mouseY);
+            // 26.4: CommandSuggestions.extractRenderState is now single-arg.
+            destinationSuggestions.extractRenderState(graphics);
             matrixStack.popMatrix();
         }
 
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+        super.renderForeground(graphics);
 
         action(graphics, mouseX, mouseY, -1);
 
@@ -1217,8 +1231,12 @@ public class ScheduleScreen extends AbstractSimiContainerScreen<ScheduleMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int pMouseX = graphics.mouseX();
+        int pMouseY = graphics.mouseY();
+        float pPartialTick = graphics.partialTicks();
+        // 26.4: Screen.extractBackground is now single-arg.
+        super.extractBackground(graphics);
         pPartialTick = AnimationTickHolder.getPartialTicksUI(minecraft.getDeltaTracker());
         AllGuiTextures.SCHEDULE.render(graphics, leftPos, topPos);
         FormattedCharSequence formattedcharsequence = title.getVisualOrderText();

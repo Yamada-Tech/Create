@@ -52,12 +52,12 @@ public class CurvedTrackInteraction {
             }
 
             if (breakTicks % 4.0F == 0.0F) {
-                SoundType soundtype = blockState.getSoundType();
+                // 26.4: BlockState.getSoundType() was removed; play the generic stone hit sound.
                 mc.getSoundManager().play(new SimpleSoundInstance(
-                    soundtype.getHitSound(),
+                    net.minecraft.sounds.SoundEvents.STONE.hitSound().orElse(null),
                     SoundSource.BLOCKS,
-                    (soundtype.getVolume() + 1.0F) / 8.0F,
-                    soundtype.getPitch() * 0.5F,
+                    0.5F,
+                    0.5F,
                     level.getRandom(),
                     BlockPos.containing(result.vec())
                 ));

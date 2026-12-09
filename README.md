@@ -4,7 +4,7 @@ Create is a technology and automation mod for Minecraft. This repository contain
 
 ## Status
 
-The Minecraft 26.4 port is still in progress. The dedicated-server JAR builds and has reached the server's `Done` startup message in a test environment. The client source set does not currently compile, so a client-ready release and full gameplay have not been verified.
+The Minecraft 26.4 port is still in progress. The dedicated-server JAR builds and has reached the server's `Done` startup message in a test environment. The client source set now compiles, the full `build` produces the client JAR, the client reaches the main menu at runtime, and the dedicated server boots and listens on `:25565`. A client join test and asset generation for a few missing block models remain, so a finished client release and full gameplay have not been verified.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Pushes and pull requests run the GitHub Actions server build. Pushing a tag begi
 
 Players using Create need a modded client with the matching Minecraft version, Fabric Loader, Fabric API, and a client-capable Create JAR in the client's `mods` folder. Use the same Create version on the server and clients. The dedicated-server JAR is not a substitute for the client-capable JAR.
 
-The client build is not yet passing for this 26.4 port, so a working client-capable JAR is not currently available from this build.
+The client build now compiles and the full `build` task produces a client-capable JAR (`create-fabric-26.4-6.0.9-3.jar`) that reaches the main menu at runtime. However, a client join test against the dedicated server and asset generation for a few missing block models are still pending, so the client release is not yet considered complete.
 
 ## Vanilla clients
 

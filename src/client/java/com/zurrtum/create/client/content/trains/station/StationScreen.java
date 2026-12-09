@@ -30,6 +30,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -109,13 +110,13 @@ public class StationScreen extends AbstractStationScreen {
 
         disassembleTrainButton = new WideIconButton(x + 94, y + 65, AllGuiTextures.I_DISASSEMBLE_TRAIN);
         disassembleTrainButton.active = false;
-        disassembleTrainButton.visible = false;
+        disassembleTrainButton.simiSetVisible(false);
         disassembleTrainButton.withCallback(assemblyCallback);
         addRenderableWidget(disassembleTrainButton);
 
         dropScheduleButton = new IconButton(x + 73, y + 65, AllIcons.I_VIEW_SCHEDULE);
         dropScheduleButton.active = false;
-        dropScheduleButton.visible = false;
+        dropScheduleButton.simiSetVisible(false);
         dropScheduleButton.withCallback(() -> minecraft.player.connection.send(StationEditPacket.dropSchedule(
             blockEntity.getBlockPos())));
         addRenderableWidget(dropScheduleButton);
@@ -131,7 +132,9 @@ public class StationScreen extends AbstractStationScreen {
                 messedWithColors = 10;
             }
         });
-        colorTypeScroll.active = colorTypeScroll.visible = false;
+        // 26.4: simiSetVisible now returns void; set active to the new visibility state.
+        colorTypeScroll.simiSetVisible(false);
+        colorTypeScroll.active = false;
         addRenderableWidget(colorTypeScroll);
 
         onTextChanged = s -> trainNameBox.setX(nameBoxX(s, trainNameBox));
@@ -197,22 +200,22 @@ public class StationScreen extends AbstractStationScreen {
 
             leavingAnimation = 0;
             newTrainButton.active = blockEntity.edgePoint.isOrthogonal();
-            newTrainButton.visible = true;
-            colorTypeScroll.visible = false;
+            newTrainButton.simiSetVisible(true);
+            colorTypeScroll.simiSetVisible(false);
             colorTypeScroll.active = false;
             Train imminentTrain = getImminent();
 
             if (imminentTrain != null) {
                 displayedTrain = new WeakReference<>(imminentTrain);
                 newTrainButton.active = false;
-                newTrainButton.visible = false;
+                newTrainButton.simiSetVisible(false);
                 disassembleTrainButton.active = false;
-                disassembleTrainButton.visible = true;
+                disassembleTrainButton.simiSetVisible(true);
                 dropScheduleButton.active = blockEntity.trainHasSchedule;
-                dropScheduleButton.visible = true;
+                dropScheduleButton.simiSetVisible(true);
                 if (mapModsPresent()) {
                     colorTypeScroll.setState(imminentTrain.mapColorIndex);
-                    colorTypeScroll.visible = true;
+                    colorTypeScroll.simiSetVisible(true);
                     colorTypeScroll.active = true;
                 }
                 trainNameBox.active = true;
@@ -241,7 +244,7 @@ public class StationScreen extends AbstractStationScreen {
         }
 
         if (leavingAnimation > 0) {
-            colorTypeScroll.visible = false;
+            colorTypeScroll.simiSetVisible(false);
             colorTypeScroll.active = false;
             disassembleTrainButton.active = false;
             float f = 1 - leavingAnimation / 80.0f;
@@ -252,9 +255,9 @@ public class StationScreen extends AbstractStationScreen {
             }
 
             displayedTrain = new WeakReference<>(null);
-            disassembleTrainButton.visible = false;
+            disassembleTrainButton.simiSetVisible(false);
             dropScheduleButton.active = false;
-            dropScheduleButton.visible = false;
+            dropScheduleButton.simiSetVisible(false);
             return;
         }
 
@@ -388,7 +391,7 @@ public class StationScreen extends AbstractStationScreen {
             int sheetY = row * 16 + colorRow * 64;
 
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                AllGuiPipelines.GUI_TEXTURED,
                 sprite.location,
                 positionX,
                 positionY,

@@ -3,6 +3,7 @@ package com.zurrtum.create.client.catnip.gui.widget;
 import com.zurrtum.create.catnip.data.Couple;
 import com.zurrtum.create.catnip.theme.Color;
 import com.zurrtum.create.client.catnip.gui.TickableGuiEventListener;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -53,6 +54,17 @@ public abstract class AbstractSimiWidget extends AbstractWidget implements Ticka
     public int lockedTooltipX = -1;
     public int lockedTooltipY = -1;
 
+    /**
+     * 26.4: AbstractWidget#visible is protected; expose it for subclass widgets in Create packages.
+     */
+    public boolean simiVisible() {
+        return visible;
+    }
+
+    public void simiSetVisible(boolean visible) {
+        this.visible = visible;
+    }
+
     protected AbstractSimiWidget(int x, int y) {
         this(x, y, 16, 16);
     }
@@ -95,33 +107,40 @@ public abstract class AbstractSimiWidget extends AbstractWidget implements Ticka
     public void tick() {
     }
 
+    /**
+     * 26.4: AbstractWidget#extractRenderState(GuiGraphicsExtractor) is final and delegates to the
+     * single-arg extractWidgetRenderState. Subclasses may still override the legacy 4-arg hook.
+     */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (visible) {
-            isHovered = isMouseOver(mouseX, mouseY);
-            extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
-            renderTooltip(graphics, mouseX, mouseY, partialTicks);
-            wasHovered = isHoveredOrFocused();
+            isHovered = isMouseOver(graphics.mouseX(), graphics.mouseY());
+            extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+            renderTooltip(graphics);
+            wasHovered = isHovered() || isFocused();
         }
     }
 
-    @Override
+    /**
+     * Legacy hook: beforeRender -> doRender -> afterRender.
+     */
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         beforeRender(graphics, mouseX, mouseY, partialTicks);
         doRender(graphics, mouseX, mouseY, partialTicks);
         afterRender(graphics, mouseX, mouseY, partialTicks);
     }
 
-    protected void renderTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void renderTooltip(GuiGraphicsExtractor graphics) {
         if (isHovered()) {
             List<Component> tooltip = getToolTip();
             if (tooltip.isEmpty()) {
                 return;
             }
-            int ttx = lockedTooltipX == -1 ? mouseX : lockedTooltipX + getX();
-            int tty = lockedTooltipY == -1 ? mouseY : lockedTooltipY + getY();
+            int ttx = lockedTooltipX == -1 ? graphics.mouseX() : lockedTooltipX + getX();
+            int tty = lockedTooltipY == -1 ? graphics.mouseY() : lockedTooltipY + getY();
 
-            graphics.setComponentTooltipForNextFrame(graphics.minecraft.font, tooltip, ttx, tty);
+            graphics.setTooltipForNextFrame(
+                Minecraft.getInstance().font, tooltip, java.util.Optional.empty(), ttx, tty);
         }
     }
 

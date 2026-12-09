@@ -63,7 +63,9 @@ public class AssemblyScreen extends AbstractStationScreen {
                 train.icon = TrainIconType.byId(iconTypes.get(s));
             }
         });
-        iconTypeScroll.active = iconTypeScroll.visible = false;
+        // 26.4: simiSetVisible now returns void; set active to the new visibility state.
+            iconTypeScroll.simiSetVisible(false);
+            iconTypeScroll.active = false;
         addRenderableWidget(iconTypeScroll);
 
         toggleAssemblyButton = new WideIconButton(x + 94, by, AllGuiTextures.I_ASSEMBLE_TRAIN);
@@ -117,7 +119,9 @@ public class AssemblyScreen extends AbstractStationScreen {
         if (getImminent() == null) {
             displayedTrain = new WeakReference<>(null);
             quitAssembly.active = true;
-            iconTypeScroll.active = iconTypeScroll.visible = false;
+            // 26.4: simiSetVisible now returns void; set active to the new visibility state.
+            iconTypeScroll.simiSetVisible(false);
+            iconTypeScroll.active = false;
             toggleAssemblyButton.setToolTip(CreateLang.translateDirect("station.assemble_train"));
             toggleAssemblyButton.setIcon(AllGuiTextures.I_ASSEMBLE_TRAIN);
             toggleAssemblyButton.withCallback(() -> {

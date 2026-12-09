@@ -21,12 +21,9 @@ public class SawAudioBehaviour extends KineticAudioBehaviour<SawBlockEntity> {
         }
 
         if (!blockEntity.playEvent.isEmpty()) {
-            boolean isWood = false;
-            Item item = blockEntity.playEvent.getItem();
-            if (item instanceof BlockItem) {
-                Block block = ((BlockItem) item).getBlock();
-                isWood = block.defaultBlockState().getSoundType() == BlockSoundSets.WOOD;
-            }
+            // 26.4: BlockState.getSoundType() was removed; treat planks/logs as wood via the item.
+            boolean isWood = blockEntity.playEvent.is(net.minecraft.tags.ItemTags.PLANKS)
+                || blockEntity.playEvent.is(net.minecraft.tags.ItemTags.LOGS_THAT_BURN);
             blockEntity.spawnEventParticles(blockEntity.playEvent);
             blockEntity.playEvent = ItemStack.EMPTY;
             if (!isWood) {

@@ -159,8 +159,8 @@ public class WorldshaperScreen extends ZapperScreen {
             input.onChanged();
 
             if (index >= currentBrush.amtParams) {
-                input.visible = false;
-                label.visible = false;
+                input.simiSetVisible(false);
+                label.simiSetVisible(false);
                 input.active = false;
             }
 

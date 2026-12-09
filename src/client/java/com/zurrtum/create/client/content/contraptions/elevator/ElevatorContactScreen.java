@@ -82,12 +82,13 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
         MutableComponent rmbToEdit = CreateLang.translate("gui.schedule.lmb_edit").style(ChatFormatting.DARK_GRAY)
             .style(ChatFormatting.ITALIC).component();
 
-        addRenderableOnly(new TooltipArea(x + 21, y + 23, 30, 18).withTooltip(ImmutableList.of(
+        // 26.4: Screen.addRenderableOnly was removed; use addRenderableWidget.
+        addRenderableWidget(new TooltipArea(x + 21, y + 23, 30, 18).withTooltip(ImmutableList.of(
             CreateLang.translate(
                 "elevator_contact.floor_identifier").color(0x5391E1).component(), rmbToEdit
         )));
 
-        addRenderableOnly(new TooltipArea(x + 57, y + 23, 147, 18).withTooltip(ImmutableList.of(
+        addRenderableWidget(new TooltipArea(x + 57, y + 23, 147, 18).withTooltip(ImmutableList.of(
             CreateLang.translate("elevator_contact.floor_description").color(0x5391E1).component(),
             CreateLang.translate("crafting_blueprint.optional").style(ChatFormatting.GRAY).component(),
             rmbToEdit
@@ -165,7 +166,8 @@ public class ElevatorContactScreen extends AbstractSimiScreen {
             shortNameInput.setCursorPosition(length);
         }
 
-        if (shortNameInput.isHoveredOrFocused()) {
+        // 26.4: EditBox.isHoveredOrFocused() was removed; use isHovered() || isFocused().
+        if (shortNameInput.isHovered() || shortNameInput.isFocused()) {
             longNameInput.mouseClicked(
                 new MouseButtonEvent(
                     0,

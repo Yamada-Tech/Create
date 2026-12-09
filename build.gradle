@@ -43,6 +43,16 @@ loom {
     }
 }
 
+// Loom 1.20 alpha: runServer's working directory is controlled by the run configuration.
+// The task exposes an internal runDir DirectoryProperty; set it to run/ so eula.txt and
+// server.properties resolve there (matching runClient).
+tasks.named("runServer").configure { task ->
+    def runDirProp = task.hasProperty("internalRunDir") ? task.internalRunDir : null
+    if (runDirProp != null) {
+        runDirProp.set(file("./run"))
+    }
+}
+
 sourceSets {
     main {
         java {
@@ -100,8 +110,15 @@ dependencies {
         compileOnly fabricApi.module("fabric-registry-sync-v0", project.fabric_version)
         clientCompileOnly fabricApi.module("fabric-renderer-api-v1", project.fabric_version)
         clientCompileOnly fabricApi.module("fabric-model-loading-api-v1", project.fabric_version)
+        clientCompileOnly fabricApi.module("fabric-particles-v1", project.fabric_version)
     } else {
         implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    }
+    // Always ship the full Fabric API at runtime for development runs (runClient/runServer)
+    // so that the mod's fabric-api dependency is satisfied. When compile_only_fabric_api=true
+    // the compiled JAR stays dependency-light; for local testing we add the full API to runtime.
+    if (project.compile_only_fabric_api.equals("true")) {
+        runtimeOnly "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     }
     compileOnly "me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}"
     compileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_version}"

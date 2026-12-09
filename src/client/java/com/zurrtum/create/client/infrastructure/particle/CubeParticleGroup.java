@@ -16,10 +16,11 @@ import net.minecraft.client.renderer.state.level.ParticleGroupRenderState;
 
 public class CubeParticleGroup extends ParticleGroup<CubeParticle> {
     public static final ParticleRenderType SHEET = new ParticleRenderType("create:cube", "CU");
+    // 26.4: SingleQuadParticle.Layer now takes a pipeline provider function instead of a pipeline.
     public static final Layer RENDER_TYPE = new Layer(
         false,
         PonderSpecialTextures.BLANK.getLocation(),
-        AllRenderPipelines.CUBE
+        stage -> AllRenderPipelines.CUBE
     );
     public QuadParticleRenderState particleTypeRenderState = new QuadParticleRenderState();
 

@@ -273,6 +273,7 @@ public class LinkedControllerClientHandler {
         int y = height1 - height - 24;
 
         // TODO
+        // 26.4: the final tooltip() argument changed from boolean to int.
         guiGraphics.tooltip(
             mc.font,
             list.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create)
@@ -281,7 +282,7 @@ public class LinkedControllerClientHandler {
             y,
             DefaultTooltipPositioner.INSTANCE,
             null,
-            false
+            0
         );
 
         poseStack.popMatrix();

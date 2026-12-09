@@ -1,5 +1,6 @@
 package com.zurrtum.create;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -137,6 +138,10 @@ public class AllSoundEvents {
     public record SoundEntry(SoundSource category, CompiledSoundEvent[] sounds) {
         public SoundEvent getMainEvent() {
             return sounds[0].event();
+        }
+
+        public Holder<SoundEvent> getMainEventHolder() {
+            return BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sounds[0].event());
         }
 
         public void play(

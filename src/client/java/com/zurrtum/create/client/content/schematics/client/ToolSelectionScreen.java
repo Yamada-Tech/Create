@@ -8,6 +8,7 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
@@ -77,7 +78,7 @@ public class ToolSelectionScreen extends Screen {
         AllGuiTextures gray = AllGuiTextures.HUD_BACKGROUND;
 
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             gray.location,
             x - 15,
             y,
@@ -96,7 +97,7 @@ public class ToolSelectionScreen extends Screen {
 
         if (toolTipAlpha > 0.25f) {
             graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                AllGuiPipelines.GUI_TEXTURED,
                 gray.location,
                 x - 15,
                 y + 33,

@@ -20,6 +20,7 @@ import com.zurrtum.create.infrastructure.itemGroup.FabricItemGroupImpl;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -50,18 +51,22 @@ public class FabricCreativeGuiComponents {
             .filter(CreativeModeTab::shouldDisplay).count()) / TABS_PER_PAGE);
     }
 
-    public static class ItemGroupButtonWidget extends Button {
+    // 26.4: Button's abstract method changed; ItemGroupButtonWidget now extends AbstractWidget directly.
+    public static class ItemGroupButtonWidget extends net.minecraft.client.gui.components.AbstractWidget {
         final FabricCreativeInventoryScreen screen;
         final Type type;
 
         public ItemGroupButtonWidget(int x, int y, Type type, FabricCreativeInventoryScreen screen) {
-            super(x, y, 10, 12, type.text, bw -> type.clickConsumer.accept(screen), DEFAULT_NARRATION);
+            super(x, y, 10, 12, type.text);
             this.type = type;
             this.screen = screen;
         }
 
+        // 26.4: extractContents renamed to extractWidgetRenderState.
         @Override
-        protected void extractContents(GuiGraphicsExtractor drawContext, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor drawContext) {
+            int mouseX = drawContext.mouseX();
+            int mouseY = drawContext.mouseY();
             active = type.isEnabled.test(screen);
             visible = screen.fabric_hasAdditionalPages();
 
@@ -72,7 +77,7 @@ public class FabricCreativeGuiComponents {
             int u = active && isHovered() ? 20 : 0;
             int v = active ? 0 : 12;
             drawContext.blit(
-                RenderPipelines.GUI_TEXTURED,
+                AllGuiPipelines.GUI_TEXTURED,
                 BUTTON_TEX,
                 getX(),
                 getY(),
@@ -96,6 +101,10 @@ public class FabricCreativeGuiComponents {
                     mouseY
                 );
             }
+        }
+
+        @Override
+        protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {
         }
     }
 

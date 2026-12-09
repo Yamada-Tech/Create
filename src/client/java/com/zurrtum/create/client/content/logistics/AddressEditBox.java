@@ -126,17 +126,14 @@ public class AddressEditBox extends EditBox {
 
     @SuppressWarnings("DataFlowIssue")
     @Override
-    public void extractWidgetRenderState(
-        GuiGraphicsExtractor pGuiGraphics,
-        int pMouseX,
-        int pMouseY,
-        float pPartialTick
-    ) {
-        super.extractWidgetRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics) {
+        super.extractWidgetRenderState(pGuiGraphics);
+        int pMouseX = pGuiGraphics.mouseX();
+        int pMouseY = pGuiGraphics.mouseY();
         if (isVisible() && preeditOverlay == emptyOverlay) {
             pGuiGraphics.setPreeditOverlay(null);
         }
-        destinationSuggestions.extractRenderState(pGuiGraphics, pMouseX, pMouseY);
+        destinationSuggestions.extractRenderState(pGuiGraphics);
 
         if (!destinationSuggestions.isEmpty()) {
             return;

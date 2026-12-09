@@ -3,6 +3,7 @@ package com.zurrtum.create.client.flywheel.impl;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.zurrtum.create.catnip.config.ConfigBase.ConfigBool;
 import com.zurrtum.create.catnip.config.ConfigBase.ConfigEnum;
@@ -17,13 +18,14 @@ import com.zurrtum.create.client.flywheel.backend.engine.uniform.FrameUniforms;
 import com.zurrtum.create.client.infrastructure.command.ClientCommand;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 
@@ -31,13 +33,13 @@ public final class FlwCommands {
     private FlwCommands() {
     }
 
-    public static void registerClientCommands(CommandDispatcher<ClientSuggestionProvider> dispatcher) {
-        LiteralArgumentBuilder<ClientSuggestionProvider> command = ClientCommand.literal("flywheel");
+    public static void registerClientCommands(CommandDispatcher<SuggestionContext> dispatcher) {
+        LiteralArgumentBuilder<SuggestionContext> command = ClientCommand.literal("flywheel");
         command.then(ClientCommand.literal(
             "backend", context -> {
                 Backend backend = BackendManager.currentBackend();
                 String idStr = Backend.REGISTRY.getIdOrThrow(backend).toString();
-                context.getSource().minecraft.gui.chatListener()
+                Minecraft.getInstance().gui.chatListener()
                     .handleSystemMessage(Component.translatable("command.flywheel.backend.get", idStr), false);
                 return Command.SINGLE_SUCCESS;
             }
@@ -52,7 +54,7 @@ public final class FlwCommands {
 
                     Backend actualBackend = BackendManager.currentBackend();
                     String actualIdStr = Backend.REGISTRY.getIdOrThrow(actualBackend).toString();
-                    context.getSource().minecraft.gui.chatListener().handleSystemMessage(
+                    Minecraft.getInstance().gui.chatListener().handleSystemMessage(
                         Component.translatable("command.flywheel.backend.set", actualIdStr),
                         false
                     );
@@ -70,7 +72,7 @@ public final class FlwCommands {
                     // Reload renderers so we can report the actual backend.
                     Minecraft.getInstance().levelExtractor.allChanged();
 
-                    ChatListener chatListener = context.getSource().minecraft.gui.chatListener();
+                    ChatListener chatListener = Minecraft.getInstance().gui.chatListener();
                     Backend actualBackend = BackendManager.currentBackend();
                     if (actualBackend != requestedBackend) {
                         chatListener.handleSystemMessage(
@@ -95,10 +97,10 @@ public final class FlwCommands {
         command.then(ClientCommand.literal(
             "limitUpdates", context -> {
                 if (FabricFlwConfig.INSTANCE.client.limitUpdates.get()) {
-                    context.getSource().minecraft.gui.chatListener()
+                    Minecraft.getInstance().gui.chatListener()
                         .handleSystemMessage(Component.translatable("command.flywheel.limit_updates.get.on"), false);
                 } else {
-                    context.getSource().minecraft.gui.chatListener()
+                    Minecraft.getInstance().gui.chatListener()
                         .handleSystemMessage(Component.translatable("command.flywheel.limit_updates.get.off"), false);
                 }
                 return Command.SINGLE_SUCCESS;
@@ -108,7 +110,7 @@ public final class FlwCommands {
                 ConfigBool limitUpdates = FabricFlwConfig.INSTANCE.client.limitUpdates;
                 if (!limitUpdates.get()) {
                     limitUpdates.set(true);
-                    context.getSource().minecraft.gui.chatListener()
+                    Minecraft.getInstance().gui.chatListener()
                         .handleSystemMessage(Component.translatable("command.flywheel.limit_updates.set.on"), false);
                     Minecraft.getInstance().levelExtractor.allChanged();
                 }
@@ -119,7 +121,7 @@ public final class FlwCommands {
                 ConfigBool limitUpdates = FabricFlwConfig.INSTANCE.client.limitUpdates;
                 if (limitUpdates.get()) {
                     limitUpdates.set(false);
-                    context.getSource().minecraft.gui.chatListener()
+                    Minecraft.getInstance().gui.chatListener()
                         .handleSystemMessage(Component.translatable("command.flywheel.limit_updates.set.off"), false);
                     Minecraft.getInstance().levelExtractor.allChanged();
                 }
@@ -127,10 +129,12 @@ public final class FlwCommands {
             }
         )));
 
+        // 26.4: StringRepresentableArgument is no longer a brigadier ArgumentType; parse manually.
         command.then(ClientCommand.literal("lightSmoothness").then(ClientCommand.argument(
-            "mode", LightSmoothnessArgument.INSTANCE, context -> {
+            "mode", StringArgumentType.word(), context -> {
                 ConfigEnum<LightSmoothness> lightSmoothness = FabricFlwConfig.INSTANCE.client.flwBackends.lightSmoothness;
-                LightSmoothness newValue = context.getArgument("mode", LightSmoothness.class);
+                LightSmoothness newValue = LightSmoothness.valueOf(
+                    context.getArgument("mode", String.class).toUpperCase(java.util.Locale.ROOT));
 
                 if (lightSmoothness.get() != newValue) {
                     lightSmoothness.set(newValue);
@@ -145,14 +149,16 @@ public final class FlwCommands {
         dispatcher.register(command);
     }
 
-    private static LiteralArgumentBuilder<ClientSuggestionProvider> createDebugCommand() {
-        LiteralArgumentBuilder<ClientSuggestionProvider> debug = ClientCommand.literal("debug");
+    private static LiteralArgumentBuilder<SuggestionContext> createDebugCommand() {
+        LiteralArgumentBuilder<SuggestionContext> debug = ClientCommand.literal("debug");
 
         debug.then(ClientCommand.literal("crumbling")
             .then(ClientCommand.argument("pos", BlockPosArgument.blockPos()).then(ClientCommand.argument(
                 "stage", IntegerArgumentType.integer(0, 9), context -> {
-                    ClientSuggestionProvider source = context.getSource();
-                    Minecraft minecraft = source.minecraft;
+                    if (!(context.getSource() instanceof ClientSuggestionContext source)) {
+                        return 0;
+                    }
+                    Minecraft minecraft = Minecraft.getInstance();
                     LocalPlayer player = minecraft.player;
 
                     if (player == null) {
@@ -178,8 +184,10 @@ public final class FlwCommands {
             ))));
 
         debug.then(ClientCommand.literal("shader").then(ClientCommand.argument(
-            "mode", DebugModeArgument.INSTANCE, context -> {
-                DebugMode mode = context.getArgument("mode", DebugMode.class);
+            "mode", StringArgumentType.word(), context -> {
+                // 26.4: StringRepresentableArgument is no longer a brigadier ArgumentType; parse manually.
+                DebugMode mode = DebugMode.valueOf(
+                    context.getArgument("mode", String.class).toUpperCase(java.util.Locale.ROOT));
                 FrameUniforms.debugMode(mode);
                 return Command.SINGLE_SUCCESS;
             }
@@ -223,7 +231,7 @@ public final class FlwCommands {
 
         debug.then(ClientCommand.literal(
             "info", context -> {
-                context.getSource().minecraft.gui.chatListener()
+                Minecraft.getInstance().gui.chatListener()
                     .handleSystemMessage(FlwDebugInfo.getDebugCommandInfo(), false);
                 return Command.SINGLE_SUCCESS;
             }

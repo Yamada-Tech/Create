@@ -522,7 +522,9 @@ public class FactoryPanelScreen extends AbstractSimiScreen {
     }
 
     public void playButtonSound() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f, 0.25f));
+        // 26.4: SoundEvents.UI_BUTTON_CLICK is already a Holder<SoundEvent>; drop .holder().
+        minecraft.getSoundManager()
+            .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.25f));
     }
 
     @Override

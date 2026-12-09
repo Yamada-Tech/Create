@@ -3,7 +3,8 @@ name: Build and Release
 on:
   push:
     branches:
-      - "**"
+      - "mc1.20.1/fabric/dev"
+      - "main"
     tags:
       - "v*"
   pull_request:

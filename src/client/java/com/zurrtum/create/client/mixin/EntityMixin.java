@@ -63,7 +63,8 @@ public abstract class EntityMixin {
     @Shadow
     protected abstract float nextStep();
 
-    @Inject(method = "doWaterSplashEffect()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(D)I"), cancellable = true)
+    // 26.4: doWaterSplashEffect no longer calls Mth.floor(D); inject at RETURN instead.
+    @Inject(method = "doWaterSplashEffect()V", at = @At("RETURN"), cancellable = true)
     private void cancelEffect(CallbackInfo ci) {
         if (((FluidInteractionPredicate) fluidInteraction).create$inModFluid()) {
             ci.cancel();

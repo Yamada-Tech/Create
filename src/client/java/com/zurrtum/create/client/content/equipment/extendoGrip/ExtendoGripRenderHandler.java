@@ -95,7 +95,15 @@ public class ExtendoGripRenderHandler {
             pose.translate(flip * 5.6F, 0.0F, 0.0F);
             pose.rotate(Axis.YP, flip * Radians.DEG_40);
             pose.translate(flip * 0.05f, -0.3f, -0.3f);
-            renderer.renderPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
+            // 26.4: FirstPersonHandsAndItemsRenderer.renderPlayerHand was removed; the
+            // hands+items submit now goes through submitHandsWithItems.
+            renderer.submitHandsWithItems(
+                swingProgress,
+                ms,
+                queue,
+                playerState,
+                renderState
+            );
             ms.popPose();
 
             // Render gun

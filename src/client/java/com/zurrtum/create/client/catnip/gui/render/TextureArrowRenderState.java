@@ -1,9 +1,10 @@
 package com.zurrtum.create.client.catnip.gui.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
@@ -26,8 +27,8 @@ public record TextureArrowRenderState(Matrix3x2f pose, float alpha, float tx, fl
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return RenderPipelines.GUI_TEXTURED;
+    public GuiPipeline pipeline() {
+        return AllGuiPipelines.GUI_TEXTURED;
     }
 
     @Override

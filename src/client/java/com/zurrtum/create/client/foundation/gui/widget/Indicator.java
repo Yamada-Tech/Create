@@ -17,7 +17,12 @@ public class Indicator extends AbstractSimiWidget {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(
+        GuiGraphicsExtractor graphics,
+        int mouseX,
+        int mouseY,
+        float partialTicks
+    ) {
         if (!visible) {
             return;
         }

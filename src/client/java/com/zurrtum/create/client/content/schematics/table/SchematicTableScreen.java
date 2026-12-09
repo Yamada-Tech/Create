@@ -22,6 +22,7 @@ import com.zurrtum.create.foundation.utility.CreatePaths;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -93,7 +94,8 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
             entity.problemPath(),
             LOGGER
         )) {
-            ValueInput view = TagValueInput.create(logging, extraData.registryAccess(), extraData.readNbt());
+            // 26.4: TagValueInput.create now takes a HolderGetter.Provider instead of RegistryAccess.
+            ValueInput view = TagValueInput.create(logging, extraData.registries(), extraData.readNbt());
             entity.readClient(view);
             return type.create(SchematicTableScreen::new, syncId, inventory, title, entity);
         }
@@ -184,8 +186,9 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        // 26.4: Screen.extractBackground now takes only the graphics argument.
+        super.extractBackground(graphics);
         int invX = getLeftOfCentered(PLAYER_INVENTORY.getWidth());
         int invY = topPos + background.getHeight() + 4;
         renderPlayerInventory(graphics, invX, invY);
@@ -214,14 +217,15 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
             graphics.text(font, noSchematics, leftPos + 54, topPos + 28, 0xFFD3D3D3, true);
         }
 
+        // 26.4: partialTicks is no longer passed to extractBackground; read it from graphics.
         int width = (int) (SCHEMATIC_TABLE_PROGRESS.getWidth() * Mth.lerp(
-            partialTicks,
+            graphics.partialTicks(),
             lastChasingProgress,
             chasingProgress
         ));
         int height = SCHEMATIC_TABLE_PROGRESS.getHeight();
         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
+            AllGuiPipelines.GUI_TEXTURED,
             SCHEMATIC_TABLE_PROGRESS.location,
             leftPos + 70,
             topPos + 59,
@@ -260,7 +264,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
                 }
             }
             if (schematicsArea != null) {
-                schematicsArea.visible = false;
+                schematicsArea.simiSetVisible(false);
             }
 
         } else {
@@ -273,7 +277,7 @@ public class SchematicTableScreen extends AbstractSimiContainerScreen<SchematicT
             }
             if (schematicsArea != null) {
                 schematicsArea.writingTo(schematicsLabel);
-                schematicsArea.visible = true;
+                schematicsArea.simiSetVisible(true);
             }
         }
     }

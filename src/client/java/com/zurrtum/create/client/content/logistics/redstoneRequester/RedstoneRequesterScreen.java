@@ -1,5 +1,7 @@
 package com.zurrtum.create.client.content.logistics.redstoneRequester;
 
+import net.minecraft.client.gui.screens.Screen;
+
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
 import com.zurrtum.create.client.catnip.gui.widget.ElementWidget;
@@ -25,6 +27,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.Nullable;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -136,8 +140,12 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractBackground(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void extractBackground(GuiGraphicsExtractor pGuiGraphics) {
+        int pMouseX = pGuiGraphics.mouseX();
+        int pMouseY = pGuiGraphics.mouseY();
+        float pPartialTick = pGuiGraphics.partialTicks();
+        // 26.4: AbstractContainerScreen.extractBackground is now single-arg.
+        super.extractBackground(pGuiGraphics);
         AllGuiTextures.REDSTONE_REQUESTER.render(pGuiGraphics, leftPos + 3, topPos);
         renderPlayerInventory(pGuiGraphics, leftPos - 3, topPos + 124);
 
@@ -147,8 +155,11 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
     }
 
     @Override
-    protected void renderForeground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.renderForeground(graphics, mouseX, mouseY, partialTicks);
+    protected void renderForeground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
+        super.renderForeground(graphics);
 
         for (int i = 0; i < amounts.size(); i++) {
             int inputX = leftPos + 27 + i * 20;
@@ -215,14 +226,19 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
-    @Override
-    protected List<Component> getTooltipFromContainerItem(ItemStack pStack) {
-        List<Component> tooltip = super.getTooltipFromContainerItem(pStack);
+    // 26.4: Screen.getTooltipFromContainerItem was removed.
+    // Tooltip logic is now handled by the container screen's tooltip provider.
+    // This override no longer applies; remove it.
 
-        if (hoveredSlot == null || hoveredSlot.container != menu.ghostInventory) {
+    private List<Component> getTooltipFromContainerItem(ItemStack pStack) {
+        // Build the base list manually.
+        List<Component> tooltip = Screen.getTooltipFromItem(minecraft, pStack);
+
+        Slot hovered = hoveredSlot();
+        if (hovered == null || hovered.container != menu.ghostInventory) {
             return tooltip;
         }
-        int slotIndex = hoveredSlot.getContainerSlot();
+        int slotIndex = hovered.getContainerSlot();
         if (slotIndex >= amounts.size()) {
             return tooltip;
         }
@@ -237,6 +253,24 @@ public class RedstoneRequesterScreen extends AbstractSimiContainerScreen<Redston
             CreateLang.translate("gui.scrollInput.shiftScrollsFaster").style(ChatFormatting.DARK_GRAY)
                 .style(ChatFormatting.ITALIC).component()
         );
+    }
+
+    @Nullable
+    private Slot hoveredSlot() {
+        // 26.4: Window.getScaledMouseX/Y was removed; use MouseHandler.
+        int mouseX = (int) minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+        int mouseY = (int) minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
+        for (Slot slot : menu.slots) {
+            if (slot != null && isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    private boolean isHovering(Slot slot, int mouseX, int mouseY) {
+        return mouseX >= (slot.x + leftPos) && mouseX < (slot.x + leftPos + 16)
+            && mouseY >= (slot.y + topPos) && mouseY < (slot.y + topPos + 16);
     }
 
     @Override

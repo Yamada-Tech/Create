@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.catnip.gui.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -17,8 +17,9 @@ public record DirectionIndicatorRenderState(Matrix3x2f pose, float r, float g, f
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return TRIANGLE_FAN;
+    public GuiPipeline pipeline() {
+        // 26.4: GuiElementRenderState.pipeline() now returns GuiPipeline.
+        return GuiPipeline.of(() -> TRIANGLE_FAN);
     }
 
     @Override

@@ -328,6 +328,7 @@ public class BlueprintOverlayRenderer {
                     }
                     Window window = mc.getWindow();
                     guiGraphics.setComponentTooltipForNextFrame(mc.font, tooltipLines, 0, 0);
+                    // 26.4: the final tooltip() argument changed from boolean to int.
                     guiGraphics.tooltip(
                         mc.font,
                         tooltipLines.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create)
@@ -336,7 +337,7 @@ public class BlueprintOverlayRenderer {
                         window.getGuiScaledHeight(),
                         DefaultTooltipPositioner.INSTANCE,
                         null,
-                        false
+                        0
                     );
                 }
             }

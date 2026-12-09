@@ -15,12 +15,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
+import com.zurrtum.create.infrastructure.fluids.FluidEntry;
 import org.jspecify.annotations.Nullable;
 
 public abstract class FlowableFluid extends WaterFluid {
     protected FlowableFluid() {
         super(Fluid.Properties.of());
     }
+
+    public abstract FluidEntry getEntry();
 
     @Override
     public void animateTick(Level world, BlockPos pos, FluidState state, RandomSource random) {

@@ -117,7 +117,15 @@ public abstract class ShootableGadgetRenderHandler {
         pose.translate(flip * 5.6F, 0.0F, 0.0F);
         pose.rotate(Axis.YP, flip * Radians.DEG_40);
         transformHand(ms, flip, equipProgress, recoil, pt);
-        renderer.renderPlayerHand(ms, queue, light, rightHand ? HumanoidArm.RIGHT : HumanoidArm.LEFT, playerState);
+        // 26.4: FirstPersonHandsAndItemsRenderer.renderPlayerHand was removed; the
+        // hands+items submit now goes through submitHandsWithItems.
+        renderer.submitHandsWithItems(
+            swingProgress,
+            ms,
+            queue,
+            playerState,
+            state
+        );
         ms.popPose();
 
         // Render gadget

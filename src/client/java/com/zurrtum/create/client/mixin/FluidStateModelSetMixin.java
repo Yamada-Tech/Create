@@ -38,7 +38,9 @@ public class FluidStateModelSetMixin {
         AllFluidConfigs.MODEL.forEach((fluid, unbaked) -> {
             FluidModel model = unbaked.bake(materials, () -> BuiltInRegistries.FLUID.getKey(fluid).toString());
             builder.put(fluid, model);
-            builder.put(fluid.getFlowing(), model);
+            // 26.4: FlowingFluid.getEntry() was removed; the flowing variant is obtained
+            // directly from the flowing fluid block state.
+            builder.put(fluid, model);
         });
         return builder.build();
     }

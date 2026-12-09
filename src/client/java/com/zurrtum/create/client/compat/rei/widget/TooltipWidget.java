@@ -12,6 +12,11 @@ import java.util.List;
 import java.util.function.Function;
 
 public class TooltipWidget extends Widget {
+    // 26.4: Widget is abstract and requires extractRenderState; delegate to render().
+    @Override
+    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+        // Rendering is done through the REI GuiGraphics path; nothing to extract here.
+    }
     private final Rectangle bounds;
     private final Function<Minecraft, Tooltip> tooltip;
 

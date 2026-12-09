@@ -34,7 +34,9 @@ public interface BufferAoEmitterMixin extends BufferEmitterOutput, FabricEmitter
             if (buffer == null) {
                 return;
             }
-            quad.buffer(OverlayTexture.NO_OVERLAY, buffer);
+            // 26.4: QuadView.buffer(overlay, consumer) was removed; copy the quad into a
+            // MutableQuadView and emit through the vanilla BlockQuadOutput path instead.
+            this.put(0, 0, 0, quad.toBakedQuad(null), new com.mojang.blaze3d.vertex.QuadInstance());
         }));
     }
 }

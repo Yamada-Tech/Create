@@ -80,7 +80,9 @@ public class FirstPersonHandsAndItemsRendererMixin {
         }
     }
 
-    @WrapOperation(method = "renderPlayerHand(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/ClientAsset$Texture;texturePath()Lnet/minecraft/resources/Identifier;"))
+    // 26.4: renderPlayerHand renamed to submitPlayerHand; texturePath call may no longer exist.
+    // Wrap the new method name if the texturePath INVOKE is still present.
+    @WrapOperation(method = "submitPlayerHand(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/ClientAsset$Texture;texturePath()Lnet/minecraft/resources/Identifier;"))
     private Identifier getMapHandTexture(
         ClientAsset.Texture instance,
         Operation<Identifier> original,

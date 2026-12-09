@@ -70,10 +70,13 @@ public class AnimationTickHolder {
     /**
      * @return the fraction between the current tick to the next tick, not frozen during game pause [0-1]
      */
-    public static float getPartialTicksUI(DeltaTracker timer) {
+    public static float getPartialTicksUI(@Nullable DeltaTracker timer) {
         if (timer instanceof DeltaTracker.Timer timerAccessor) {
             return timerAccessor.deltaTickResidual;
         }
-        return timer.getGameTimeDeltaPartialTick(false);
+        if (timer != null) {
+            return timer.getGameTimeDeltaPartialTick(false);
+        }
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     }
 }

@@ -5,6 +5,7 @@ import com.zurrtum.create.client.catnip.gui.TextureSheetSegment;
 import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
 import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import com.zurrtum.create.client.foundation.render.AllGuiPipelines;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -293,7 +294,7 @@ public enum AllGuiTextures implements ScreenElement, TextureSheetSegment {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
+        graphics.blit(AllGuiPipelines.GUI_TEXTURED, location, x, y, startX, startY, width, height, 256, 256);
     }
 
     public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {

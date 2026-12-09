@@ -37,7 +37,8 @@ public class DepthPyramid {
         GL46.glMemoryBarrier(GL46.GL_FRAMEBUFFER_BARRIER_BIT);
 
         GlTextureUnit.T0.makeActive();
-        GlStateManager._bindTexture(depthBufferId);
+        // 26.4: GlStateManager._bindTexture is now an instance method; use a direct GL call.
+        org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, depthBufferId);
 
         var downsampleFirstProgram = programs.getDownsampleFirstProgram();
         downsampleFirstProgram.bind();
@@ -78,7 +79,8 @@ public class DepthPyramid {
 
     public void bindForCull() {
         GlTextureUnit.T0.makeActive();
-        GlStateManager._bindTexture(pyramidTextureId);
+        // 26.4: GlStateManager._bindTexture is now an instance method; use a direct GL call.
+        org.lwjgl.opengl.GL11.glBindTexture(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, pyramidTextureId);
     }
 
     public void delete() {

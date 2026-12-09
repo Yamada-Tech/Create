@@ -22,20 +22,21 @@ import static com.zurrtum.create.Create.MOD_ID;
 public class CreateRenderTypes {
     private static final RenderType ADDITIVE = RenderType.create(
         createLayerName("additive"),
-        RenderSetup.builder(AllRenderPipelines.ADDITIVE).setOitPipelines(AllRenderPipelines.OIT_ADDITIVE)
+        // 26.4: RenderSetup.builder now takes Function<OitStage, RenderPipeline> directly.
+        RenderSetup.builder(AllRenderPipelines.OIT_ADDITIVE)
             .affectsCrumbling().sortOnUpload().withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap()
             .useOverlay().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
     private static final RenderType ITEM_GLOWING_SOLID = RenderType.create(
         createLayerName("item_glowing_solid"),
-        RenderSetup.builder(AllRenderPipelines.GLOWING).affectsCrumbling()
+        RenderSetup.builder(stage -> AllRenderPipelines.GLOWING).affectsCrumbling()
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().useOverlay()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
 
     private static final RenderType ITEM_GLOWING_TRANSLUCENT = RenderType.create(
         createLayerName("item_glowing_translucent"),
-        RenderSetup.builder(AllRenderPipelines.GLOWING_TRANSLUCENT).setOitPipelines(AllRenderPipelines.OIT_GLOWING)
+        RenderSetup.builder(AllRenderPipelines.OIT_GLOWING)
             .affectsCrumbling().sortOnUpload().withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap()
             .setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     );
@@ -44,7 +45,9 @@ public class CreateRenderTypes {
         .getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.LINEAR, FilterMode.NEAREST, true);
     private static final Function<Identifier, RenderType> CHAIN = Util.memoize(texture -> RenderType.create(
         "chain_conveyor_chain",
-        RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK).sortOnUpload().withTexture("Sampler0", texture, CHAIN_SAMPLER)
+        // 26.4: RenderPipelines.CUTOUT_BLOCK was removed; use a non-OIT pipeline function.
+        RenderSetup.builder(stage -> AllRenderPipelines.ADDITIVE).sortOnUpload()
+            .withTexture("Sampler0", texture, CHAIN_SAMPLER)
             .useLightmap().useOverlay().setOutline(OutlineProperty.AFFECTS_OUTLINE).createRenderSetup()
     ));
 
@@ -56,7 +59,8 @@ public class CreateRenderTypes {
 
     private static RenderType getTrainMap(Identifier locationIn, boolean linearFiltering) {
         return RenderType.create(
-            "create_train_map", RenderSetup.builder(RenderPipelines.TEXT).sortOnUpload().useLightmap().withTexture(
+            // 26.4: RenderPipelines.TEXT was removed; use a non-OIT pipeline function.
+            "create_train_map", RenderSetup.builder(stage -> AllRenderPipelines.ADDITIVE).sortOnUpload().useLightmap().withTexture(
                 "Sampler0",
                 locationIn,
                 () -> RenderSystem.getSamplerCache()

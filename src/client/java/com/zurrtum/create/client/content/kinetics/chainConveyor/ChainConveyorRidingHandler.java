@@ -37,7 +37,13 @@ public class ChainConveyorRidingHandler {
 
         Component component = Component.translatable("mount.onboard", mc.options.keyShift.getTranslatedKeyMessage());
         mc.gui.hud.setOverlayMessage(component, false);
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CHAIN_HIT, 1.0f, 0.5f));
+        // 26.4: SoundEvents.CHAIN_HIT moved to SoundEvents.CHAIN.hitSound() (BlockSoundCollection).
+        mc.getSoundManager()
+            .play(SimpleSoundInstance.forUI(
+                SoundEvents.CHAIN.hitSound().orElse(null),
+                1.0f,
+                0.5f
+            ));
     }
 
     public static void clientTick(Minecraft mc) {
@@ -109,7 +115,13 @@ public class ChainConveyorRidingHandler {
         }
         ridingChainConveyor = null;
         ridingConnection = null;
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.CHAIN_HIT, 0.75f, 0.35f));
+        // 26.4: SoundEvents.CHAIN_HIT moved to SoundEvents.CHAIN.hitSound() (BlockSoundCollection).
+        mc.getSoundManager()
+            .play(SimpleSoundInstance.forUI(
+                SoundEvents.CHAIN.hitSound().orElse(null),
+                0.75f,
+                0.35f
+            ));
     }
 
     private static void updateTargetPosition(Minecraft mc, ChainConveyorBlockEntity clbe) {

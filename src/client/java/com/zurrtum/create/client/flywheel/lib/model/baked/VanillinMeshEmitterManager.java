@@ -48,7 +48,10 @@ public class VanillinMeshEmitterManager extends MeshEmitterManager<MeshEmitter> 
         MaterialInfo info = quad.materialInfo();
         VertexConsumer buffer = getBuffer(info.layer(), info.shadeDirectionOverride(), useAo);
         if (buffer != null) {
-            buffer.putBlockBakedQuad(x, y, z, quad, instance);
+            // 26.4: VertexConsumer.putBlockBakedQuad was removed; use putBakedQuad with a translated pose.
+            com.mojang.blaze3d.vertex.PoseStack.Pose pose = new com.mojang.blaze3d.vertex.PoseStack.Pose();
+            pose.translate(x, y, z);
+            buffer.putBakedQuad(pose, quad, instance);
         }
     }
 
@@ -56,13 +59,35 @@ public class VanillinMeshEmitterManager extends MeshEmitterManager<MeshEmitter> 
         fluidBufferBuilder.prepare(pos);
     }
 
-    @Override
+    // 26.4: getBuilder is no longer part of FluidRenderer.Output interface.
     public VertexConsumer getBuilder(ChunkSectionLayer layer) {
         BufferBuilder buffer = getFluidBuffer(layer);
         if (buffer != null) {
             return fluidBufferBuilder.wrap(buffer);
         }
         return EmptyVertexConsumer.INSTANCE;
+    }
+
+    // 26.4: FluidRenderer.Output.put signature is (ChunkSectionLayer, float, float, float, BakedQuad, int, int, int).
+    // No @Override: the interface method takes no extra annotations; signature matches by name/params only.
+    public void put(
+        ChunkSectionLayer layer,
+        float x,
+        float y,
+        float z,
+        BakedQuad quad,
+        int lightCoords,
+        int overlayCoords,
+        int color
+    ) {
+        MaterialInfo info = quad.materialInfo();
+        VertexConsumer buffer = getBuffer(info.layer(), info.shadeDirectionOverride(), useAo);
+        if (buffer != null) {
+            // 26.4: VertexConsumer.putBlockBakedQuad was removed; use putBakedQuad with a translated pose.
+            com.mojang.blaze3d.vertex.PoseStack.Pose pose = new com.mojang.blaze3d.vertex.PoseStack.Pose();
+            pose.translate(x, y, z);
+            buffer.putBakedQuad(pose, quad, null);
+        }
     }
 
     protected static class FluidBufferBuilder extends AbstractMeshBuffer {

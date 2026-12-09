@@ -1,9 +1,12 @@
 package com.zurrtum.create.client.catnip.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.AbstractMeshBuffer;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 
 public class EntityBlockLevelSbbBuilder extends EntityBlockSbbBuilder implements FluidRenderer.Output {
@@ -28,9 +31,33 @@ public class EntityBlockLevelSbbBuilder extends EntityBlockSbbBuilder implements
         fluidZ = pos.getZ() & -16;
     }
 
-    @Override
+    /**
+     * 26.4: FluidRenderer.Output now only declares {@code put(ChunkSectionLayer, float, float,
+     * float, BakedQuad, int, int, int)}; {@code getBuilder} was removed. Keep a helper for
+     * internal use and expose the required {@code put} overload.
+     */
     public VertexConsumer getBuilder(ChunkSectionLayer layer) {
         return fluidBuffers[layer.ordinal()];
+    }
+
+    @Override
+    public void put(
+        ChunkSectionLayer layer,
+        float x,
+        float y,
+        float z,
+        BakedQuad quad,
+        int overlayCoords,
+        int lightCoords,
+        int tintIndex
+    ) {
+        // 26.4: FluidRenderer hands out full quads with a tint index instead of raw vertices.
+        // Forward through the template buffer's VertexConsumer using the 26.4 putBakedQuad API.
+        VertexConsumer consumer = getBuilder(layer);
+        com.mojang.blaze3d.vertex.PoseStack.Pose pose = new com.mojang.blaze3d.vertex.PoseStack.Pose();
+        pose.setIdentity();
+        pose.translate(x, y, z);
+        consumer.putBakedQuad(pose, quad, new QuadInstance());
     }
 
     private class FluidTemplateMeshBuffer extends AbstractMeshBuffer {

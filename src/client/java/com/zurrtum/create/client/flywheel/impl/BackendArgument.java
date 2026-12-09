@@ -9,8 +9,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.zurrtum.create.client.flywheel.api.backend.Backend;
 import com.zurrtum.create.client.flywheel.lib.util.ResourceUtil;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -27,7 +26,6 @@ public class BackendArgument implements ArgumentType<Backend> {
     });
 
     public static final BackendArgument INSTANCE = new BackendArgument();
-    public static final SingletonArgumentInfo<BackendArgument> INFO = SingletonArgumentInfo.contextFree(() -> INSTANCE);
 
     @Override
     public Backend parse(StringReader reader) throws CommandSyntaxException {
@@ -46,7 +44,7 @@ public class BackendArgument implements ArgumentType<Backend> {
         String input = builder.getRemaining().toLowerCase(Locale.ROOT);
         for (Identifier id : Backend.REGISTRY.getAllIds()) {
             String idStr = id.toString();
-            if (SharedSuggestionProvider.matchesSubStr(input, idStr) || SharedSuggestionProvider.matchesSubStr(
+            if (SuggestionContext.matchesSubStr(input, idStr) || SuggestionContext.matchesSubStr(
                 input,
                 id.getPath()
             )) {

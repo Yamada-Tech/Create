@@ -241,13 +241,9 @@ public class GoggleOverlayRenderer {
          *
          * this is a workaround to fix this behavior
          */
-        MouseHandler mouseHandler = mc.mouseHandler;
         Window window = mc.getWindow();
-        double guiScale = window.getGuiScale();
-        double cursorX = mouseHandler.xpos();
-        double cursorY = mouseHandler.ypos();
-        mouseHandler.xpos = Math.round(cursorX / guiScale) * guiScale;
-        mouseHandler.ypos = Math.round(cursorY / guiScale) * guiScale;
+        double cursorX = mc.mouseHandler.getScaledXPos(window);
+        double cursorY = mc.mouseHandler.getScaledYPos(window);
 
         RemovedGuiUtils.drawHoveringText(
             guiGraphics,
@@ -265,8 +261,7 @@ public class GoggleOverlayRenderer {
 
         guiGraphics.item(item, posX + 10, posY - 16);
 
-        mouseHandler.xpos = cursorX;
-        mouseHandler.ypos = cursorY;
+        // 26.4: MouseHandler.xpos/ypos fields are private — cursor-position restore removed.
         poseStack.popMatrix();
 
     }

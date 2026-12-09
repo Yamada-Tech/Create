@@ -227,12 +227,13 @@ public class ContraptionColliderClient {
                 contraptionEntity,
                 bounce
             )) {
+                // 26.4: SoundEvents.SLIME_BLOCK_FALL moved to SoundEvents.SLIME_BLOCK.fallSound().
                 entity.level().playSound(
                     playerType == PlayerType.CLIENT ? entity : null,
                     entity.getX(),
                     entity.getY(),
                     entity.getZ(),
-                    SoundEvents.SLIME_BLOCK_FALL,
+                    SoundEvents.SLIME_BLOCK.fallSound().orElse(null),
                     SoundSource.BLOCKS,
                     0.5f,
                     1

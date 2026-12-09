@@ -33,9 +33,7 @@ public class WrappedClientLevel extends ClientLevel {
             mc.getConnection().serverChunkRadius,
             mc.level.getServerSimulationDistance(),
             mc.levelExtractor,
-            level.isDebug(),
-            level.getBiomeManager().biomeZoomSeed,
-            level.getSeaLevel()
+            0
         );
         this.level = level;
     }

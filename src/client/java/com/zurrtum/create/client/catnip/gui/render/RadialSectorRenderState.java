@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.catnip.gui.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -42,8 +42,9 @@ public record RadialSectorRenderState(Matrix3x2f pose, List<Vec2> innerPoints, L
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return POSITION_COLOR_STRIP;
+    public GuiPipeline pipeline() {
+        // 26.4: GuiElementRenderState.pipeline() now returns GuiPipeline.
+        return GuiPipeline.of(() -> POSITION_COLOR_STRIP);
     }
 
     @Override

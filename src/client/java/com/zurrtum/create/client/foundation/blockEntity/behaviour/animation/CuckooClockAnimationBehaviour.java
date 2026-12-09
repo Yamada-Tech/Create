@@ -88,7 +88,8 @@ public class CuckooClockAnimationBehaviour extends AnimationBehaviour<CuckooCloc
                         Registry<PigSoundVariant> pigSoundVariants = registryAccess.lookupOrThrow(Registries.PIG_SOUND_VARIANT);
                         Holder.Reference<PigSoundVariant> holder = pigSoundVariants.get(PigSoundVariants.CLASSIC)
                             .or(pigSoundVariants::getAny).orElseThrow();
-                        playSound(holder.value().adultSounds().ambientSound().value(), 1 / 4.0f, 1.0f);
+                        // 26.4: adultSounds().ambientSound() now returns Optional<Holder<SoundEvent>>.
+                        holder.value().adultSounds().ambientSound().ifPresent(ambient -> playSound(ambient.value(), 1 / 4.0f, 1.0f));
                     } else {
                         playSound(SoundEvents.CREEPER_HURT, 1 / 4.0f, 3.0f);
                     }

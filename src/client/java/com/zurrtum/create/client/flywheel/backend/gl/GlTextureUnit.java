@@ -47,11 +47,14 @@ public enum GlTextureUnit {
     }
 
     public void makeActive() {
-        GlStateManager._activeTexture(glEnum);
+        // 26.4: GlStateManager._activeTexture is now an instance method; use a direct GL call.
+        org.lwjgl.opengl.GL13.glActiveTexture(glEnum);
     }
 
     public static GlTextureUnit getActive() {
-        return fromActiveTexture(GlStateManager.activeTexture);
+        // 26.4: GlStateManager.activeTexture was removed; query the current texture unit via GL.
+        int active = org.lwjgl.opengl.GL13.glGetInteger(org.lwjgl.opengl.GL13.GL_ACTIVE_TEXTURE) - GL_TEXTURE0;
+        return fromActiveTexture(active);
     }
 
     public static GlTextureUnit fromActiveTexture(int activeTexture) {

@@ -3,6 +3,7 @@ package com.zurrtum.create.client;
 import com.zurrtum.create.AllFluids;
 import com.zurrtum.create.client.content.equipment.armor.DivingLavaFogModifier;
 import com.zurrtum.create.client.infrastructure.config.AllConfigs;
+import com.zurrtum.create.client.mixin.FogRendererMixin;
 import com.zurrtum.create.client.infrastructure.fluid.FluidFogModifier;
 import com.zurrtum.create.client.infrastructure.fluid.FluidTintSource;
 import com.zurrtum.create.client.infrastructure.fluid.FogDistanceSupplier;
@@ -57,14 +58,14 @@ public class AllFluidConfigs {
     public static void fog(FlowableFluid fluid, Vector3fc fogColor, FogDistanceSupplier fogDistance) {
         FOG_COLOR.put(fluid, fogColor);
         FOG_DISTANCE.put(fluid, fogDistance);
-        Fluid flowing = fluid.getFlowing();
+        Fluid flowing = fluid.getEntry().flowing;
         FOG_COLOR.put(flowing, fogColor);
         FOG_DISTANCE.put(flowing, fogDistance);
     }
 
     public static void tint(FlowableFluid fluid, FluidTintSource tint) {
         TINT.put(fluid, tint);
-        TINT.put(fluid.getFlowing(), tint);
+        TINT.put(fluid.getEntry().flowing, tint);
     }
 
     public static int getTint(
@@ -151,8 +152,18 @@ public class AllFluidConfigs {
     }
 
     public static void register() {
-        FogRenderer.FOG_ENVIRONMENTS.addFirst(new DivingLavaFogModifier());
-        FogRenderer.FOG_ENVIRONMENTS.addFirst(new FluidFogModifier());
+        // 26.4: FogRenderer.FOG_ENVIRONMENTS is a private static final List.of(...) field.
+        // Replace it directly via the Mixin-generated @Mutable @Accessor methods on
+        // FogRendererMixin with a mutable ArrayList so Create can prepend its fog modifiers.
+        try {
+            java.util.List<net.minecraft.client.renderer.fog.environment.FogEnvironment> environments =
+                new java.util.ArrayList<>(FogRendererMixin.getFogEnvironments());
+            environments.add(0, new FluidFogModifier());
+            environments.add(0, new DivingLavaFogModifier());
+            FogRendererMixin.setFogEnvironments(environments);
+        } catch (Exception e) {
+            System.err.println("[Create] Failed to register fluid fog environments: " + e);
+        }
         fog(
             AllFluids.HONEY,
             ARGB.vector3fFromRGB24(0xEAAE2F),
@@ -173,4 +184,5 @@ public class AllFluidConfigs {
             }
         );
     }
+
 }

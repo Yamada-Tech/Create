@@ -22,7 +22,7 @@ import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
-import net.minecraft.client.gui.font.TextFieldHelper;
+import com.zurrtum.create.client.content.equipment.clipboard.ClipboardTextHelper;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -69,7 +69,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
     boolean readonly;
 
     @Nullable DisplayCache displayCache = DisplayCache.EMPTY;
-    TextFieldHelper editContext;
+    ClipboardTextHelper editContext;
     @Nullable IMEPreeditOverlay preeditOverlay;
 
     IconButton closeBtn;
@@ -102,21 +102,21 @@ public class ClipboardScreen extends AbstractSimiScreen {
         }
         int prevIndex = editingIndex;
         editingIndex = 0;
-        editContext = new TextFieldHelper(
+        editContext = new ClipboardTextHelper(
             this::getCurrentEntryText,
             this::setCurrentEntryText,
             this::getClipboard,
             this::setClipboard,
-            this::validateTextForEntry
+            () -> validateTextForEntry(editContext.currentText())
         );
         readonly = content != null && content.readOnly();
         if (!readonly && startEmpty) {
             if (prevIndex == -1) {
-                minecraft.onTextInputFocusChange(this, true);
+                minecraft.textInputManager().onTextInputFocusChange(this, true);
             }
         } else {
             if (prevIndex != -1) {
-                minecraft.onTextInputFocusChange(this, false);
+                minecraft.textInputManager().onTextInputFocusChange(this, false);
             }
             editingIndex = -1;
         }
@@ -137,7 +137,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
         clearWidgets();
         clearBtn = new IconButton(x + 234, y + 153, AllIcons.I_CLEAR_CHECKED).withCallback(() -> {
             if (editingIndex != -1) {
-                minecraft.onTextInputFocusChange(this, false);
+                minecraft.textInputManager().onTextInputFocusChange(this, false);
                 editingIndex = -1;
             }
             currentEntries.removeIf(ce -> ce.checked);
@@ -158,11 +158,12 @@ public class ClipboardScreen extends AbstractSimiScreen {
 
         forward = new PageButton(x + 176, y + 229, true, $ -> changePage(true), true);
         backward = new PageButton(x + 53, y + 229, false, $ -> changePage(false), true);
+        // 26.4: PageButton extends Button (not AbstractSimiWidget) — visibility is public there.
         addRenderableWidget(forward);
         addRenderableWidget(backward);
 
-        forward.visible = currentPage < 50 && (!readonly || currentPage + 1 < pages.size());
-        backward.visible = currentPage > 0;
+        forward.setVisible(currentPage < 50 && (!readonly || currentPage + 1 < pages.size()));
+        backward.setVisible(currentPage > 0);
     }
 
     private int getNumPages() {
@@ -186,8 +187,8 @@ public class ClipboardScreen extends AbstractSimiScreen {
         }
 
         Window window = minecraft.getWindow();
-        int mx = (int) (minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
-        int my = (int) (minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        int mx = (int) minecraft.mouseHandler.getScaledXPos(window);
+        int my = (int) minecraft.mouseHandler.getScaledYPos(window);
 
         mx -= guiLeft + 35;
         my -= guiTop + 41;
@@ -224,16 +225,30 @@ public class ClipboardScreen extends AbstractSimiScreen {
         sendIfEditingBlock();
     }
 
-    private void setClipboard(String p_98148_) {
+    private void setClipboard(String text) {
         if (minecraft != null) {
-            TextFieldHelper.setClipboardContents(minecraft, p_98148_);
+            ClipboardTextHelper.setClipboardContents(minecraft, text);
         }
     }
 
     private String getClipboard() {
-        return minecraft != null ? TextFieldHelper.getClipboardContents(minecraft) : "";
+        return minecraft != null ? ClipboardTextHelper.getClipboardContents(minecraft) : "";
     }
 
+    /**
+     * Validation callback receives the *candidate* text via the helper's validator supplier;
+     * this returns the current entry text with the candidate substituted is handled by the
+     * helper itself, so we just expose the current value here.
+     */
+    private String currentEntryTextForValidation() {
+        return currentEntries.get(editingIndex).text.getString();
+    }
+
+    /**
+     * Validation is called by the text helper *before* the value is committed, so the
+     * "new text" is already reflected in {@link #getCurrentEntryText()}; the candidate
+     * argument is kept for API parity with the old TextFieldHelper.
+     */
     private boolean validateTextForEntry(String newText) {
         int totalHeight = 0;
         for (int i = 0; i < currentEntries.size(); i++) {
@@ -274,19 +289,19 @@ public class ClipboardScreen extends AbstractSimiScreen {
             currentEntries.add(new ClipboardEntry(false, Component.empty()));
             if (!readonly) {
                 if (editingIndex == -1) {
-                    minecraft.onTextInputFocusChange(this, true);
+                    minecraft.textInputManager().onTextInputFocusChange(this, true);
                 }
                 editingIndex = 0;
                 editContext.setCursorToEnd();
                 clearDisplayCacheAfterChange();
             }
         } else if (editingIndex != -1) {
-            minecraft.onTextInputFocusChange(this, false);
+            minecraft.textInputManager().onTextInputFocusChange(this, false);
             editingIndex = -1;
         }
 
-        forward.visible = currentPage < 50 && (!readonly || currentPage + 1 < pages.size());
-        backward.visible = currentPage > 0;
+        forward.setVisible(currentPage < 50 && (!readonly || currentPage + 1 < pages.size()));
+        backward.setVisible(currentPage > 0);
 
         if (next) {
             return;
@@ -385,7 +400,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
     @Override
     public void removed() {
         if (editingIndex != -1) {
-            minecraft.onTextInputFocusChange(this, false);
+            minecraft.textInputManager().onTextInputFocusChange(this, false);
             editingIndex = -1;
         }
         pages.forEach(list -> list.removeIf(ce -> ce.text.getString().isBlank()));
@@ -501,7 +516,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
                     editContext.setCursorToEnd();
                     return true;
                 }
-                minecraft.onTextInputFocusChange(this, false);
+                minecraft.textInputManager().onTextInputFocusChange(this, false);
                 editingIndex = -1;
                 return true;
             case InputConstants.KEY_BACKSPACE:
@@ -645,7 +660,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
         if (hoveredEntry != -1) {
             if (hoveredCheck) {
                 if (editingIndex != -1) {
-                    minecraft.onTextInputFocusChange(this, false);
+                    minecraft.textInputManager().onTextInputFocusChange(this, false);
                     editingIndex = -1;
                 }
                 if (hoveredEntry < currentEntries.size()) {
@@ -653,14 +668,16 @@ public class ClipboardScreen extends AbstractSimiScreen {
                     if (currentEntries.get(hoveredEntry).checked) {
                         minecraft.getSoundManager()
                             .play(SimpleSoundInstance.forUI(
-                                AllSoundEvents.CLIPBOARD_CHECKMARK.getMainEvent(),
-                                0.95f + (float) Math.random() * 0.05f
+                                AllSoundEvents.CLIPBOARD_CHECKMARK.getMainEventHolder(),
+                                0.95f + (float) Math.random() * 0.05f,
+                                1f
                             ));
                     } else {
                         minecraft.getSoundManager()
                             .play(SimpleSoundInstance.forUI(
-                                AllSoundEvents.CLIPBOARD_ERASE.getMainEvent(),
-                                0.90f + (float) Math.random() * 0.2f
+                                AllSoundEvents.CLIPBOARD_ERASE.getMainEventHolder(),
+                                0.90f + (float) Math.random() * 0.2f,
+                                1f
                             ));
                     }
                 }
@@ -676,17 +693,17 @@ public class ClipboardScreen extends AbstractSimiScreen {
                     if (!validateTextForEntry(" ")) {
                         currentEntries.remove(hoveredEntry);
                         if (prevIndex != -1) {
-                            minecraft.onTextInputFocusChange(this, false);
+                            minecraft.textInputManager().onTextInputFocusChange(this, false);
                         }
                         editingIndex = -1;
                         return true;
                     }
                     if (prevIndex == -1) {
-                        minecraft.onTextInputFocusChange(this, true);
+                        minecraft.textInputManager().onTextInputFocusChange(this, true);
                     }
                 } else {
                     if (editingIndex == -1) {
-                        minecraft.onTextInputFocusChange(this, true);
+                        minecraft.textInputManager().onTextInputFocusChange(this, true);
                     }
                     editingIndex = hoveredEntry;
                 }
@@ -703,7 +720,7 @@ public class ClipboardScreen extends AbstractSimiScreen {
         if (pMouseX < guiLeft + 50 || pMouseX > guiLeft + 220 || pMouseY < guiTop + 30 || pMouseY > guiTop + 230) {
             setFocused(null);
             clearDisplayCache();
-            minecraft.onTextInputFocusChange(this, false);
+            minecraft.textInputManager().onTextInputFocusChange(this, false);
             editingIndex = -1;
             return false;
         }

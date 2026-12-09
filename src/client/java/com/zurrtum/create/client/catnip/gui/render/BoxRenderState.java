@@ -1,7 +1,7 @@
 package com.zurrtum.create.client.catnip.gui.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -49,8 +49,11 @@ public record BoxRenderState(Matrix3x2f pose, float x, float y, float width, flo
     }
 
     @Override
-    public RenderPipeline pipeline() {
-        return RenderPipelines.DEBUG_QUADS;
+    public GuiPipeline pipeline() {
+        // 26.4: RenderPipelines.DEBUG_QUADS moved; use the debug-primitive quads pipeline
+        // from PonderRenderPipelines (POSITION_COLOR_STRIP uses the QUADS variant).
+        return GuiPipeline.of(
+            () -> com.zurrtum.create.client.catnip.render.PonderRenderPipelines.POSITION_COLOR_STRIP);
     }
 
     @Override

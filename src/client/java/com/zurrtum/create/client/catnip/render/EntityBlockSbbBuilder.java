@@ -84,7 +84,13 @@ public class EntityBlockSbbBuilder implements BufferEmitter {
     @Override
     public void put(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
         MaterialInfo info = quad.materialInfo();
-        getBuffer(info.shadeDirectionOverride(), info.layer()).putBlockBakedQuad(x, y, z, quad, instance);
+        // 26.4: TemplateMeshBuffer no longer exposes putBlockBakedQuad; forward the quad
+        // through the buffer's VertexConsumer using the 26.4 putBakedQuad API.
+        VertexConsumer consumer = getBuffer(info.shadeDirectionOverride(), info.layer());
+        com.mojang.blaze3d.vertex.PoseStack.Pose pose = new com.mojang.blaze3d.vertex.PoseStack.Pose();
+        pose.setIdentity();
+        pose.translate(x, y, z);
+        consumer.putBakedQuad(pose, quad, instance);
     }
 
     public SuperByteBuffer build() {

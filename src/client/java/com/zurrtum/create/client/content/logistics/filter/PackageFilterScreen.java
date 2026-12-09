@@ -65,8 +65,9 @@ public class PackageFilterScreen extends AbstractFilterScreen<PackageFilterMenu>
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        // 26.4: AbstractContainerScreen.extractRenderState now takes only the graphics argument.
+        super.extractRenderState(graphics);
 
         graphics.item(PackageStyles.getDefaultBox(), leftPos + 16, topPos + 23);
     }

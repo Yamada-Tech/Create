@@ -140,9 +140,13 @@ import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVis
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer.Factory;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.FilterBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.renderer.LinkBlockEntityRenderer;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -171,7 +175,7 @@ public class AllBlockEntityRenders {
         Factory<P> visualizerFactory,
         Predicate<P> skipVanillaRender
     ) {
-        BlockEntityRenderers.register(type, rendererFactory);
+        register(type, rendererFactory);
         SimpleBlockEntityVisualizer.builder(type).factory(visualizerFactory).skipVanillaRender(skipVanillaRender)
             .apply();
     }
@@ -180,7 +184,15 @@ public class AllBlockEntityRenders {
         BlockEntityType<P> type,
         BlockEntityRendererProvider<T, S> rendererFactory
     ) {
-        BlockEntityRenderers.register(type, rendererFactory);
+        register(type, rendererFactory);
+    }
+
+    private static void register(BlockEntityType<?> type, BlockEntityRendererProvider<?, ?> factory) {
+        ResourceKey<BlockEntityRendererProvider<?, ?>> key = ResourceKey.create(
+            ClientRegistries.BLOCK_ENTITY_RENDERER,
+            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)
+        );
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, key, factory);
     }
 
     public static void register() {
