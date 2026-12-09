@@ -2,108 +2,58 @@
   "schemaVersion": 1,
   "id": "create",
   "version": "${version}",
-
   "name": "Create",
-  "description": "Technology that empowers the player.",
-  "authors": [
-    "Fabricators of Create",
-    "Creators of Create"
-  ],
+  "description": "Creators-of-Create/Create porting to fabric",
+  "authors": ["Fabricators of Create", "Creators of Create", "Yamada-Tech"],
   "contact": {
-    "issues": "https://github.com/Fabricators-of-Create/Create/issues",
-    "sources": "https://github.com/Fabricators-of-Create/Create"
+    "homepage": "https://modrinth.com/mod/create-fabric",
+    "sources": "https://github.com/Yamada-Tech/Create",
+    "issues": "https://github.com/Yamada-Tech/Create/issues"
   },
-
   "license": "MIT",
   "icon": "assets/create/textures/gui/logo.png",
-
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.simibubi.create.Create"
+      "com.zurrtum.create.Create"
     ],
     "client": [
-      "com.simibubi.create.CreateClient"
+      "com.zurrtum.create.client.Create"
     ],
-    "fabric-datagen": [
-      "com.simibubi.create.infrastructure.data.CreateDatagen"
-    ],
-    "fabric-gametest": [
-      "com.simibubi.create.infrastructure.gametest.CreateGameTests"
-    ],
-    "emi": [
-      "com.simibubi.create.compat.emi.CreateEmiPlugin"
-    ],
-    "rei_client": [
-      "com.simibubi.create.compat.rei.CreateREI"
+    "create_plugin": [
+      "com.zurrtum.create.AllEarlyRegistries"
     ],
     "jei_mod_plugin": [
-      "com.simibubi.create.compat.jei.CreateJEI"
+      "com.zurrtum.create.client.compat.jei.JeiClientPlugin"
     ],
-    "modmenu": [
-      "com.simibubi.create.compat.modmenu.CreateModMenuIntegration"
+    "rrv": [
+      "com.zurrtum.create.compat.rrv.RrvCommonPlugin"
+    ],
+    "rrv_client": [
+      "com.zurrtum.create.client.compat.rrv.RrvClientPlugin"
+    ],
+    "rei_client": [
+      "com.zurrtum.create.client.compat.rei.ReiClientPlugin"
+    ],
+    "rei_common": [
+      "com.zurrtum.create.compat.rei.ReiCommonPlugin"
     ]
   },
-
-  "mixins": [ "create.mixins.json" ],
-  "accessWidener": "create.accesswidener",
-
-  "depends": {
-    "minecraft": "${minecraft_version}",
-    "fabricloader": ">=${loader_version}",
-    "fabric-api": ">=${fabric_version}",
-
-    "flywheel": ">=${flywheel_version}",
-    "ponder": ">=${ponder_version}",
-    "registrate-fabric": ">=${registrate_version}",
-
-    "porting_lib_accessors": ">=${port_lib_accessors_version}",
-    "porting_lib_base": ">=${port_lib_base_version}",
-    "porting_lib_entity": ">=${port_lib_entity_version}",
-    "porting_lib_extensions": ">=${port_lib_extensions_version}",
-    "porting_lib_networking": ">=${port_lib_networking_version}",
-    "porting_lib_obj_loader": ">=${port_lib_obj_loader_version}",
-    "porting_lib_tags": ">=${port_lib_tags_version}",
-    "porting_lib_transfer": ">=${port_lib_transfer_version}",
-    "porting_lib_models": ">=${port_lib_models_version}",
-    "porting_lib_client_events": ">=${port_lib_client_events_version}",
-
-    "forgeconfigapiport": ">=${forge_config_version}",
-    "milk": ">=${milk_lib_version}",
-    "reach-entity-attributes": ">=${reach_entity_attributes_version}"
-  },
-
-  "breaks": {
-    "optifabric": "*",
-    "colormatic": "<=3.1.1",
-    "iris": "<=1.2.5",
-    "sodium": ["<0.5.0", "~0.6.0- <0.6.0-beta.3"],
-    "sound_physics_remastered": "<1.20.1-1.4.5",
-
-    "create_tab_fix": "*",
-
-    "create_interactive": "<1.1.0",
-    "railways": "<1.5.3",
-    "create_enchantment_industry": "<1.2.16",
-    "createfabricfixes": "<=0.0.1",
-    "garnished": "<=1.6.3",
-    "extendedgears": "<=2.1.0",
-    "missions": "<=0.3",
-    "create_so": "<=1.6",
-    "createdieselgenerators": "<=2.1.3",
-    "create_power_loader": "<=1.4.2",
-    "createbigcannons": "<=0.5.3",
-    "copycats": "<=1.1.1",
-    "sliceanddice": "<=3.0.0",
-    "create_jetpack": "<=4.1.1",
-    "createorigins": "<=1.2.1",
-    "exposure": "<=1.4.0",
-    "cobblegen": "<=5.3.2"
-  },
-
-  "custom": {
-    "loom:injected_interfaces": {
-      "net/minecraft/class_1688": [ "com/simibubi/create/foundation/utility/fabric/AbstractMinecartExtensions" ]
+  "accessWidener": "create.classtweaker",
+  "mixins": [
+    "create.mixins.json",
+    {
+      "config": "create.client.mixins.json",
+      "environment": "client"
     }
+  ],
+  "depends": {
+    "fabricloader": "*",
+    "fabric-api": "*",
+    "minecraft": ">=26.4- <26.5-",
+    "java": ">=25"
+  },
+  "breaks": {
+    "rrv": "<9.0.1"
   }
 }
