@@ -21,15 +21,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
     // 26.4: The `commands` CommandDispatcher field was replaced by `commandSuggestions` (SuggestionBox).
-    // Register client commands lazily on first sendCommand. Field/method access goes through
-    // Mixin @Shadow members so the names are remapped correctly in a release (production)
-    // environment; plain string reflection would not be remapped.
+    // The field is declared on the parent ClientCommonPacketListenerImpl (protected) and inherited
+    // here; a plain @Shadow field is resolved by the Mixin AP against the superclass members
+    // (the r107 "No refMap loaded" crash came from an unresolvable same-class @Shadow, not this one).
+    // The provider field is declared on this class.
 
-    @Shadow
-    private net.minecraft.commands.SuggestionBox commandSuggestions;
-
+    // 26.4 field layout (javap-verified against the runtime jar):
+    //   - ClientPacketListener declares: suggestionsProvider (private final)
+    //   - commandSuggestions is declared on the PARENT ClientCommonPacketListenerImpl,
+    //     and @Shadow on an inherited field fails without a refmap (Mixin attachFields
+    //     searches only the target class) -> crash r107/r108 "No refMap loaded".
+    // The parent getter commandSuggestions() is read through a dedicated
+    // CommandSuggestionsGetterMixin @Shadow method instead (see that class).
     @Shadow
     private net.minecraft.client.multiplayer.ClientSuggestionContext suggestionsProvider;
+
+    @org.spongepowered.asm.mixin.Unique
+    private net.minecraft.commands.SuggestionBox create$getBox() {
+        return ((CommandSuggestionsGetterMixin) (Object) this).commandSuggestions();
+    }
 
     @org.spongepowered.asm.mixin.Unique
     private boolean create$commandsRegistered = false;
@@ -40,7 +50,7 @@ public class ClientPacketListenerMixin {
             return;
         }
         create$commandsRegistered = true;
-        net.minecraft.commands.SuggestionBox box = commandSuggestions;
+        net.minecraft.commands.SuggestionBox box = create$getBox();
         if (box == null) {
             return;
         }
@@ -57,7 +67,7 @@ public class ClientPacketListenerMixin {
     // ClientCommand, run it locally and cancel the network send.
     @Inject(method = "sendCommand(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true)
     private void create$interceptClientCommand(String commandString, CallbackInfo ci) {
-        net.minecraft.commands.SuggestionBox box = commandSuggestions;
+        net.minecraft.commands.SuggestionBox box = create$getBox();
         if (box == null) {
             return;
         }
@@ -72,6 +82,7 @@ public class ClientPacketListenerMixin {
             }
         }
     }
+
 
     @org.spongepowered.asm.mixin.Unique
     private static ClientCommand create$clientCommandFor(ParseResults<SuggestionContext> parseResults) {
