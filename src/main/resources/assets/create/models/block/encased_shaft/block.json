@@ -2,7 +2,8 @@
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"textures": {
-		"1": "#opening",
+		"1": "create:block/missing_model_texture",
+		"casing": "create:block/roller_casing",
 		"particle": "#casing"
 	},
 	"elements": [

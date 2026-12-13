@@ -1,5 +1,9 @@
 {
 	"parent": "block/block",
+	"textures": {
+		"particle": "create:block/missing_model_texture",
+		"sheet": "create:block/missing_model_texture"
+	},
 	"elements": [
 		{
 			"from": [0, 0, 0],

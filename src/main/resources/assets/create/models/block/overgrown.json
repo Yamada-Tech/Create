@@ -1,6 +1,13 @@
 {
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
+	"textures": {
+		"particle": "create:block/palettes/overgrown",
+		"bottom": "create:block/palettes/overgrown",
+		"side": "create:block/palettes/overgrown",
+		"top": "create:block/palettes/overgrown",
+		"overlay": "create:block/palettes/overgrown"
+	},
 	"elements": [
 		{
 			"from": [0, 0, 0],

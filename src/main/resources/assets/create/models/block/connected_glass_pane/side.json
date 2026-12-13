@@ -1,7 +1,9 @@
 {
     "ambientocclusion": false,
     "textures": {
-        "particle": "#pane"
+        "particle": "create:block/missing_model_texture",
+        "edge": "create:block/missing_model_texture",
+        "pane": "create:block/missing_model_texture"
     },
     "elements": [
         {   "from": [ 7, 0, 0 ],

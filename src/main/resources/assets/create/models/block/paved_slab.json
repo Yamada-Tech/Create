@@ -1,7 +1,10 @@
 {   
 	"parent": "block/block",
     "textures": {
-        "particle": "#side"
+        "particle": "create:block/missing_model_texture",
+        "bottom": "create:block/missing_model_texture",
+        "side": "create:block/missing_model_texture",
+        "top": "create:block/missing_model_texture"
     },
     "elements": [
         {   "from": [ 0, 0, 0 ],
